@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
-export function useMuslimDailyFeatures() {
-  useEffect(() => initializeMuslimDailyFeatures(), []);
+export function useMuslimDailyFeatures(pathname) {
+  useEffect(() => initializeMuslimDailyFeatures(), [pathname]);
 }
 
 function initializeMuslimDailyFeatures() {
@@ -16,6 +16,13 @@ function initializeMuslimDailyFeatures() {
   const $$ = (selector, root = document) => [
     ...root.querySelectorAll(selector),
   ];
+  const isHomePage = Boolean($("#gregorianDate"));
+  const hasPrayerPage = Boolean($("#prayer"));
+  const hasQuranPage = Boolean($("#quran"));
+  const hasNamesPage = Boolean($("#names"));
+  const hasAzkarPage = Boolean($("#azkar"));
+  const hasTasbeehPage = Boolean($("#tasbeeh"));
+  const hasSavedPage = Boolean($("#bookmarksList"));
 
   const STORAGE_KEY = "muslimDaily.selected.v1";
   const ALADHAN = "https://api.aladhan.com/v1";
@@ -70,10 +77,17 @@ function initializeMuslimDailyFeatures() {
   let locationData = null; // Coordinates are deliberately not persisted.
   let nextPrayerTarget = null;
   let countdownTimer = null;
+  let prayerRequestId = 0;
+  let loadedPrayerDateKey = null;
+  let lastPrayerTickAt = null;
+  let lastDateRefreshAttemptAt = 0;
+  const announcedPrayerTimes = new Set();
   let allNames = [];
   let activeAzkarTab = "morning";
   let currentSurah = null;
   let surahRequestId = 0;
+  let qiblaCleanup = null;
+  let visibilityHandler = null;
 
   function save() {
     try {
@@ -128,76 +142,37 @@ function initializeMuslimDailyFeatures() {
   // ------------------------------
   function applyTheme() {
     document.body.classList.toggle("light", state.theme === "light");
-    $("#themeToggle").setAttribute(
-      "aria-label",
-      state.theme === "light"
-        ? "Switch to dark theme"
-        : "Switch to light theme",
-    );
+    const themeToggle = $("#themeToggle");
+    if (themeToggle) {
+      themeToggle.setAttribute(
+        "aria-label",
+        state.theme === "light"
+          ? "Switch to dark theme"
+          : "Switch to light theme",
+      );
+    }
   }
 
-  $("#themeToggle").addEventListener("click", () => {
+  const themeToggle = $("#themeToggle");
+  if (themeToggle) themeToggle.onclick = () => {
     state.theme = state.theme === "light" ? "dark" : "light";
     applyTheme();
     save();
-  });
+  };
   applyTheme();
 
-  const nav = $("#mainNav");
-  const menuToggle = $("#menuToggle");
-  menuToggle.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    menuToggle.setAttribute("aria-expanded", String(open));
-  });
-
-  $$(".nav-link").forEach((link) => {
-    link.addEventListener("click", () => {
-      $$(".nav-link").forEach((item) => item.classList.remove("active"));
-      link.classList.add("active");
-      nav.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
-    });
-  });
-
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const active = $$(".nav-link").find(
-            (link) => link.hash === `#${entry.target.id}`,
-          );
-          if (!active) return;
-          $$(".nav-link").forEach((item) => item.classList.remove("active"));
-          active.classList.add("active");
-        });
-      },
-      { rootMargin: "-25% 0px -65% 0px" },
-    );
-
-    [
-      "home",
-      "prayer",
-      "qibla",
-      "quran",
-      "names",
-      "azkar",
-      "tasbeeh",
-      "bookmarks",
-    ].forEach((id) => {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    });
-  }
-
   function updateGregorianDate() {
-    $("#gregorianDate").textContent = new Intl.DateTimeFormat(undefined, {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    }).format(new Date());
-    $("#year").textContent = new Date().getFullYear();
+    const gregorianDate = $("#gregorianDate");
+    if (gregorianDate) {
+      gregorianDate.textContent = new Intl.DateTimeFormat(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }).format(new Date());
+    }
+    const year = $("#year");
+    if (year) year.textContent = new Date().getFullYear();
   }
   updateGregorianDate();
 
@@ -303,11 +278,11 @@ function initializeMuslimDailyFeatures() {
   // ------------------------------
   // Live prayer times
   // ------------------------------
-  function buildPrayerUrl() {
+  function buildPrayerUrl(dateKey = dateKeyAtZone(prayerData?.meta?.timezone)) {
     const method = $("#methodSelect").value;
     const school = $("#schoolSelect").value;
     const params = new URLSearchParams({ method, school });
-    const date = apiDate();
+    const date = dateKey.split("-").reverse().join("-");
 
     if (locationData) {
       params.set("latitude", locationData.latitude);
@@ -342,21 +317,118 @@ function initializeMuslimDailyFeatures() {
     return fajr ? { name: "Fajr", target: fajr, tomorrow: true } : null;
   }
 
-  function renderCountdown() {
-    if (!nextPrayerTarget) return;
-    const difference = Math.max(
-      0,
-      nextPrayerTarget.target.getTime() - Date.now(),
-    );
+  function renderPrayerClock(timeZone) {
+    const clock = $("#livePrayerClock");
+    const zoneLabel = $("#livePrayerClockZone");
+    if (!clock || !zoneLabel) return;
+
+    const now = new Date();
+    try {
+      clock.textContent = new Intl.DateTimeFormat(undefined, {
+        timeZone,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      }).format(now);
+      zoneLabel.textContent = timeZone || "Device local time";
+    } catch (error) {
+      console.warn("Prayer clock timezone could not be formatted:", error);
+      clock.textContent = new Intl.DateTimeFormat(undefined, {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      }).format(now);
+      zoneLabel.textContent = "Device local time";
+    }
+  }
+
+  function updateNextPrayer(timings, timeZone) {
+    nextPrayerTarget = findNextPrayer(timings, timeZone);
+    if (!nextPrayerTarget) {
+      $("#nextPrayerLabel").textContent = "Next prayer: unavailable";
+      $("#nextPrayerCountdown").textContent = "--:--:--";
+      return;
+    }
+
+    $("#nextPrayerLabel").textContent =
+      `Next prayer: ${nextPrayerTarget.name}${nextPrayerTarget.tomorrow ? " (tomorrow)" : ""}`;
+    $$(".time-item").forEach((item) => {
+      item.classList.toggle(
+        "active",
+        !nextPrayerTarget.tomorrow &&
+          item.dataset.prayerTime === nextPrayerTarget.name,
+      );
+    });
+
+    const difference = Math.max(0, nextPrayerTarget.target.getTime() - Date.now());
     const hours = Math.floor(difference / 3600000);
     const minutes = Math.floor((difference % 3600000) / 60000);
     const seconds = Math.floor((difference % 60000) / 1000);
     $("#nextPrayerCountdown").textContent =
       `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+  }
 
-    if (difference === 0 && prayerData) {
-      loadPrayerTimes();
+  function announcePrayer(name, timeZone) {
+    const alertStatus = $("#prayerAlertStatus");
+    toast(`${name} time has begun.`);
+    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      try {
+        new Notification(`${name} prayer time`, {
+          body: `It is time for ${name}.`,
+          tag: `roohi-hub-prayer-${name}`,
+        });
+      } catch (error) {
+        console.error("Could not display prayer notification:", error);
+        toast("Prayer notification could not be displayed.");
+      }
     }
+
+    if (alertStatus) {
+      alertStatus.textContent = `Reminder sent for ${name} · ${timeZone || "local time"}`;
+    }
+  }
+
+  function tickPrayerSystem() {
+    if (!prayerData) return;
+    const now = Date.now();
+    const timeZone = prayerData.meta?.timezone;
+    const currentDateKey = dateKeyAtZone(timeZone);
+    renderPrayerClock(timeZone);
+    updateNextPrayer(prayerData.timings, timeZone);
+
+    if (
+      loadedPrayerDateKey !== currentDateKey &&
+      now - lastDateRefreshAttemptAt >= 60000
+    ) {
+      lastDateRefreshAttemptAt = now;
+      loadPrayerTimes(currentDateKey);
+    }
+
+    if (lastPrayerTickAt !== null) {
+      const prayerDateKey = loadedPrayerDateKey || currentDateKey;
+      PRAYERS.forEach((name) => {
+        const target = zonedTimeToDate(
+          prayerDateKey,
+          cleanTime(prayerData.timings[name]),
+          timeZone,
+        );
+        if (
+          !target ||
+          target.getTime() <= lastPrayerTickAt ||
+          target.getTime() > now ||
+          now - target.getTime() > 120000
+        ) return;
+
+        const alertKey = `${prayerDateKey}:${name}`;
+        if (announcedPrayerTimes.has(alertKey)) return;
+        announcedPrayerTimes.add(alertKey);
+        announcePrayer(name, timeZone);
+      });
+    }
+
+    lastPrayerTickAt = now;
   }
 
   function renderPrayerTimes(data) {
@@ -376,32 +448,34 @@ function initializeMuslimDailyFeatures() {
       host.appendChild(card);
     });
 
-    nextPrayerTarget = findNextPrayer(data.timings, timeZone);
-    if (nextPrayerTarget) {
-      $("#nextPrayerLabel").textContent =
-        `Next prayer: ${nextPrayerTarget.name}${nextPrayerTarget.tomorrow ? " (tomorrow)" : ""}`;
-      $$(".time-item").forEach((item) => {
-        item.classList.toggle(
-          "active",
-          item.dataset.prayerTime === nextPrayerTarget.name,
-        );
-      });
-      renderCountdown();
-      if (countdownTimer) clearInterval(countdownTimer);
-      countdownTimer = setInterval(renderCountdown, 1000);
-    } else {
-      $("#nextPrayerLabel").textContent = "Next prayer: unavailable";
-      $("#nextPrayerCountdown").textContent = "--:--:--";
-    }
+    updateNextPrayer(data.timings, timeZone);
   }
 
-  async function loadPrayerTimes() {
+  async function loadPrayerTimes(requestedDateKey = null) {
+    const requestId = ++prayerRequestId;
+    const dateKey = requestedDateKey || dateKeyAtZone(prayerData?.meta?.timezone);
     const status = $("#prayerStatus");
     status.textContent = "Loading…";
     try {
-      const result = await api(buildPrayerUrl());
+      const result = await api(buildPrayerUrl(dateKey));
+      if (!$("#prayer") || requestId !== prayerRequestId) return;
+      const responseTimeZone = result.data.meta?.timezone;
+      const dateAtLocation = dateKeyAtZone(responseTimeZone);
+      if (dateAtLocation !== dateKey) {
+        await loadPrayerTimes(dateAtLocation);
+        return;
+      }
+
       prayerData = result.data;
+      loadedPrayerDateKey = dateKey;
+      lastPrayerTickAt = Date.now();
       renderPrayerTimes(prayerData);
+      renderPrayerClock(responseTimeZone);
+      updatePrayerNotificationButton();
+      tickPrayerSystem();
+
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = setInterval(tickPrayerSystem, 1000);
 
       const locationLabel = locationData
         ? "Your current device location"
@@ -410,11 +484,12 @@ function initializeMuslimDailyFeatures() {
         `${locationLabel} · ${prayerData.meta?.timezone || "time zone unavailable"}`;
       status.textContent = "Updated";
 
-      if (prayerData.date?.hijri) {
+      if (prayerData.date?.hijri && $("#hijriDate")) {
         const h = prayerData.date.hijri;
         $("#hijriDate").textContent = `${h.day} ${h.month.en} ${h.year} AH`;
       }
     } catch (error) {
+      if (!$("#prayer") || requestId !== prayerRequestId) return;
       status.textContent = "Could not load";
       $("#prayerTimesGrid").replaceChildren(
         textNode(
@@ -425,38 +500,100 @@ function initializeMuslimDailyFeatures() {
       );
       $("#nextPrayerLabel").textContent = "Next prayer: —";
       $("#nextPrayerCountdown").textContent = "--:--:--";
+      $("#livePrayerClock").textContent = "--:--:--";
+      $("#livePrayerClockZone").textContent = "Prayer timezone unavailable";
+      $("#prayerAlertStatus").textContent = "Load prayer times to enable alerts";
       toast(error.message || "Prayer times could not be loaded.");
     }
   }
 
-  $("#searchCityBtn").addEventListener("click", () => {
-    locationData = null;
-    loadPrayerTimes();
-  });
+  function updatePrayerNotificationButton() {
+    const button = $("#enablePrayerNotifications");
+    const status = $("#prayerAlertStatus");
+    if (!button || !status) return;
 
-  ["cityInput", "countryInput"].forEach((id) => {
-    $(`#${id}`).addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        locationData = null;
-        loadPrayerTimes();
+    if (typeof Notification === "undefined") {
+      button.disabled = true;
+      button.textContent = "Alerts unavailable";
+      status.textContent = "This browser does not support notifications.";
+      return;
+    }
+
+    if (Notification.permission === "granted") {
+      button.disabled = true;
+      button.textContent = "Alerts enabled";
+      status.textContent = "Browser notifications are enabled.";
+    } else if (Notification.permission === "denied") {
+      button.disabled = true;
+      button.textContent = "Alerts blocked";
+      status.textContent = "Allow notifications in your browser settings to receive alerts.";
+    } else {
+      button.disabled = false;
+      button.textContent = "Enable alerts";
+      status.textContent = "Enable browser notifications for prayer-time alerts.";
+    }
+  }
+
+  if (hasPrayerPage) {
+    visibilityHandler = () => {
+      if (!document.hidden) {
+        updatePrayerNotificationButton();
+        tickPrayerSystem();
+      }
+    };
+    document.addEventListener("visibilitychange", visibilityHandler);
+
+    $("#enablePrayerNotifications").addEventListener("click", async () => {
+      if (typeof Notification === "undefined") {
+        updatePrayerNotificationButton();
+        return;
+      }
+      try {
+        const permission = await Notification.requestPermission();
+        updatePrayerNotificationButton();
+        if (permission === "granted") {
+          toast("Prayer-time notifications enabled.");
+        } else if (permission === "denied") {
+          toast("Notifications are blocked in your browser settings.");
+        } else {
+          toast("Notification permission was not granted.");
+        }
+      } catch (error) {
+        console.error("Could not request prayer notification permission:", error);
+        $("#prayerAlertStatus").textContent = "Notification permission could not be requested.";
+        toast("Could not enable prayer notifications.");
       }
     });
-  });
 
-  $("#useLocationBtn").addEventListener("click", async () => {
-    $("#prayerStatus").textContent = "Finding location…";
-    try {
-      locationData = await getPosition();
-      await loadPrayerTimes();
-    } catch (error) {
-      $("#prayerStatus").textContent = "Location unavailable";
-      toast(error.message);
-    }
-  });
+    $("#searchCityBtn").addEventListener("click", () => {
+      locationData = null;
+      loadPrayerTimes();
+    });
 
-  ["methodSelect", "schoolSelect"].forEach((id) => {
-    $(`#${id}`).addEventListener("change", () => loadPrayerTimes());
-  });
+    ["cityInput", "countryInput"].forEach((id) => {
+      $(`#${id}`).addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          locationData = null;
+          loadPrayerTimes();
+        }
+      });
+    });
+
+    $("#useLocationBtn").addEventListener("click", async () => {
+      $("#prayerStatus").textContent = "Finding location…";
+      try {
+        locationData = await getPosition();
+        await loadPrayerTimes();
+      } catch (error) {
+        $("#prayerStatus").textContent = "Location unavailable";
+        toast(error.message);
+      }
+    });
+
+    ["methodSelect", "schoolSelect"].forEach((id) => {
+      $(`#${id}`).addEventListener("change", () => loadPrayerTimes());
+    });
+  }
 
   /* ==========================================
    MUSLIM DAILY
@@ -464,7 +601,8 @@ function initializeMuslimDailyFeatures() {
    City + Country + Live Rotating Compass
 ========================================== */
 
-  (() => {
+  if ($("#qibla")) {
+    qiblaCleanup = (() => {
     "use strict";
 
     /* ==========================================
@@ -511,8 +649,6 @@ function initializeMuslimDailyFeatures() {
   ========================================== */
 
     if (Object.values(ui).some((element) => !element)) {
-      console.error("Qibla Navigator: Required HTML elements are missing.");
-
       return;
     }
 
@@ -1296,11 +1432,13 @@ function initializeMuslimDailyFeatures() {
      SCREEN ROTATION UPDATE
   ========================================== */
 
-    window.addEventListener("orientationchange", () => {
+    function handleOrientationChange() {
       if (phoneHeading !== null) {
         updateCompass();
       }
-    });
+    }
+
+    window.addEventListener("orientationchange", handleOrientationChange);
 
     /* ==========================================
      CLEANUP
@@ -1339,7 +1477,14 @@ function initializeMuslimDailyFeatures() {
 
     ui.help.textContent =
       "You can use GPS or enter just your city and country manually.";
-  })();
+
+    return () => {
+      stopCompass();
+      window.removeEventListener("orientationchange", handleOrientationChange);
+      window.removeEventListener("pagehide", stopCompass);
+    };
+    })();
+  }
 
   // ------------------------------
   // Digital Quran — full Surah + individual Ayah playback
@@ -1351,6 +1496,7 @@ function initializeMuslimDailyFeatures() {
 
   let activeAudioMode = "idle"; // idle | surah | ayah
   let activeAyahButton = null;
+  let quranPlayer = null;
 
   function translationEdition() {
     return $("#quranLanguage").value === "ur" ? "ur.jalandhry" : "en.sahih";
@@ -1359,6 +1505,7 @@ function initializeMuslimDailyFeatures() {
   function setupQuranPlaybackUI() {
     const player = $("#quranAudio");
     if (!player) return;
+    quranPlayer = player;
 
     player.setAttribute("aria-label", "Quran recitation audio player");
 
@@ -1467,7 +1614,7 @@ function initializeMuslimDailyFeatures() {
   }
 
   function stopQuranAudio(message = "Playback stopped.") {
-    const player = $("#quranAudio");
+    const player = quranPlayer || $("#quranAudio");
     if (!player) return;
 
     // Change mode before pause() so the pause handler does not show a false state.
@@ -1488,6 +1635,7 @@ function initializeMuslimDailyFeatures() {
     const select = $("#surahSelect");
     try {
       const result = await api(`${QURAN}/surah`);
+      if (!$("#quran")) return;
       clear(select);
       result.data.forEach((surah) => {
         const option = document.createElement("option");
@@ -1498,7 +1646,9 @@ function initializeMuslimDailyFeatures() {
       select.value = "1";
       await loadSurah(1);
     } catch (error) {
-      $("#quranAyahs").replaceChildren(
+      const host = $("#quranAyahs");
+      if (!host) return;
+      host.replaceChildren(
         textNode(
           "div",
           `Quran catalogue could not load: ${error.message}`,
@@ -1514,6 +1664,7 @@ function initializeMuslimDailyFeatures() {
   async function loadSurah(number) {
     const requestId = ++surahRequestId;
     const host = $("#quranAyahs");
+    if (!host) return;
 
     stopQuranAudio(
       "Surah changed. Choose full Surah or an individual Ayah to listen.",
@@ -1691,20 +1842,22 @@ function initializeMuslimDailyFeatures() {
     }
   }
 
-  $("#loadSurahBtn").addEventListener("click", () => {
-    loadSurah(Number($("#surahSelect").value));
-  });
+  if (hasQuranPage) {
+    $("#loadSurahBtn").addEventListener("click", () => {
+      loadSurah(Number($("#surahSelect").value));
+    });
 
-  $("#surahSelect").addEventListener("change", () => {
-    loadSurah(Number($("#surahSelect").value));
-  });
+    $("#surahSelect").addEventListener("change", () => {
+      loadSurah(Number($("#surahSelect").value));
+    });
 
-  $("#quranLanguage").addEventListener("change", () => {
-    if (currentSurah) loadSurah(currentSurah.number);
-  });
+    $("#quranLanguage").addEventListener("change", () => {
+      if (currentSurah) loadSurah(currentSurah.number);
+    });
 
-  setupQuranPlaybackUI();
-  loadSurahCatalog();
+    setupQuranPlaybackUI();
+    loadSurahCatalog();
+  }
 
   // ------------------------------
   // 99 Names of Allah
@@ -1734,6 +1887,7 @@ function initializeMuslimDailyFeatures() {
     );
     try {
       const result = await api(`${ALADHAN}/asmaAlHusna`);
+      if (!$("#names")) return;
       const names = Array.isArray(result.data)
         ? result.data
         : result.data?.names || [];
@@ -1743,6 +1897,7 @@ function initializeMuslimDailyFeatures() {
       $("#namesStatus").textContent = `${allNames.length} names loaded`;
       renderNames();
     } catch (error) {
+      if (!$("#names")) return;
       $("#namesStatus").textContent = "Unavailable";
       $("#namesGrid").replaceChildren(
         textNode(
@@ -1806,8 +1961,10 @@ function initializeMuslimDailyFeatures() {
     });
   }
 
-  $("#namesSearch").addEventListener("input", renderNames);
-  loadNames();
+  if (hasNamesPage) {
+    $("#namesSearch").addEventListener("input", renderNames);
+    loadNames();
+  }
 
   // ------------------------------
   // Daily Quranic duas
@@ -1966,7 +2123,7 @@ function initializeMuslimDailyFeatures() {
   }
 
   // ------------------------------
-  // Morning and evening azkar checklist
+  // Azkar transcribed from the user's supplied images, grouped as requested.
   // ------------------------------
   const azkarRoutines = {
     morning: [
@@ -1998,6 +2155,38 @@ function initializeMuslimDailyFeatures() {
           "In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, All-Knowing.",
         detail: "Read three times · Sunan Abi Dawud 5088",
         source: "Sunan Abi Dawud 5088",
+      },
+      {
+        id: "morning-protection-from-harm",
+        title: "Seeking Protection from Harm",
+        titleUr: "نقصان سے حفاظت کی دعا",
+        purpose: "When you fear harm from others, say:",
+        purposeUr: "جب دوسروں سے نقصان پہنچنے کا خوف ہو تو یہ دعا پڑھیں۔",
+        arabic:
+          "اللَّهُمَّ إِنَّا نَجْعَلُكَ فِي نُحُورِهِمْ وَنَعُوذُ بِكَ مِنْ شُرُورِهِمْ",
+        meaning:
+          "O Allah, we place You before them, and we seek refuge in You from their evil.",
+        meaningUr:
+          "اے اللہ! ہم تجھے ان کے مقابلے میں رکھتے ہیں اور ان کے شر سے تیری پناہ مانگتے ہیں۔",
+        detail: "Sunan Abi Dawud 1537",
+        source: "Sunan Abi Dawud 1537",
+      },
+      {
+        id: "morning-dua-yunus",
+        title: "Dua of Prophet Yunus for Helplessness",
+        titleUr: "بے بسی کے وقت حضرت یونسؑ کی دعا",
+        purpose:
+          "When you feel trapped and helpless, remember the dua of Prophet Yunus:",
+        purposeUr:
+          "جب آپ خود کو گھرا ہوا اور بے بس محسوس کریں تو حضرت یونسؑ کی یہ دعا پڑھیں۔",
+        arabic:
+          "لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+        meaning:
+          "None is worthy of worship but You. Glory be to You! I have indeed been of the wrongdoers.",
+        meaningUr:
+          "تیرے سوا کوئی معبود نہیں، تو پاک ہے؛ بے شک میں ہی ظالموں میں سے تھا۔",
+        detail: "Quran 21:87 · Dua of Yunus",
+        source: "Quran 21:87",
       },
     ],
     evening: [
@@ -2048,6 +2237,32 @@ function initializeMuslimDailyFeatures() {
         detail: "Allahumma-rzuqni ziyarata baitika al-haram",
         source: "Source not shown",
       },
+      {
+        id: "evening-entrusting-affairs",
+        title: "Entrusting Your Affairs to Allah",
+        titleUr: "اپنے معاملات اللہ کے سپرد کرنا",
+        purpose: "When entrusting your affairs to Allah, say:",
+        purposeUr: "جب اپنا معاملہ اللہ کے سپرد کریں تو یہ کہیں۔",
+        arabic: "وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ",
+        meaning: "And I entrust my affair to Allah.",
+        meaningUr: "اور میں اپنا معاملہ اللہ کے سپرد کرتا ہوں۔",
+        detail: "Quran 40:44",
+        source: "Quran 40:44",
+      },
+      {
+        id: "evening-refuge-severe-hardship",
+        title: "Seeking Refuge from Severe Hardship",
+        titleUr: "شدید مصیبت سے پناہ مانگنا",
+        purpose: "When seeking protection from severe hardship, say:",
+        purposeUr: "شدید مصیبت سے حفاظت طلب کرتے وقت یہ دعا پڑھیں۔",
+        arabic:
+          "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ جَهْدِ الْبَلَاءِ",
+        meaning:
+          "O Allah, I seek refuge in You from the hardship of trial.",
+        meaningUr: "اے اللہ! میں سخت مصیبت کی آزمائش سے تیری پناہ مانگتا ہوں۔",
+        detail: "Sahih al-Bukhari 6347",
+        source: "Sahih al-Bukhari 6347",
+      },
     ],
     daily: [
       {
@@ -2067,6 +2282,104 @@ function initializeMuslimDailyFeatures() {
           "I seek forgiveness from Allah, none has the right to be worshipped except Him, the Ever-Living, the Sustainer, and I repent to Him.",
         detail: "Sunan Abi Dawud 1517",
         source: "Sunan Abi Dawud 1517",
+      },
+      {
+        id: "daily-trust-and-reassurance",
+        title: "Trust and Reassurance",
+        titleUr: "بھروسا اور اطمینان",
+        purpose: "When you feel sad or overwhelmed, say:",
+        purposeUr: "جب آپ اداس یا دل گرفتہ ہوں تو یہ ذکر پڑھیں۔",
+        arabic: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+        meaning: "Allah is enough for us, and He is the best Protector.",
+        meaningUr: "اللہ ہمارے لیے کافی ہے، اور وہ بہترین کارساز ہے۔",
+        detail: "Quran 3:173",
+        source: "Quran 3:173",
+      },
+      {
+        id: "daily-words-at-calamity",
+        title: "Words to Say at a Calamity",
+        titleUr: "مصیبت کے وقت کے کلمات",
+        purpose: "When a calamity strikes you, say:",
+        purposeUr: "جب آپ پر کوئی مصیبت آئے تو یہ کہیں۔",
+        arabic:
+          "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ",
+        meaning: "We belong to Allah, and to Him we will return.",
+        meaningUr:
+          "بے شک ہم اللہ ہی کے ہیں اور بے شک ہم اسی کی طرف لوٹنے والے ہیں۔",
+        detail: "Quran 2:156",
+        source: "Quran 2:156",
+      },
+      {
+        id: "daily-ease-in-difficult-tasks",
+        title: "Ease in Difficult Tasks",
+        titleUr: "مشکل کاموں میں آسانی",
+        purpose: "When facing a difficult task, say:",
+        purposeUr: "جب کسی مشکل کام کا سامنا ہو تو یہ دعا پڑھیں۔",
+        arabic: "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي",
+        meaning: "My Lord, expand for me my chest and make easy for me my task.",
+        meaningUr: "اے میرے رب! میرا سینہ کھول دے اور میرا کام آسان فرما۔",
+        detail: "Quran 20:25–26",
+        source: "Quran 20:25–26",
+      },
+      {
+        id: "daily-relief-from-debt",
+        title: "Seeking Relief from Debt",
+        titleUr: "قرض سے نجات کی دعا",
+        purpose: "When struggling with debt, say:",
+        purposeUr: "جب قرض کے بوجھ میں ہوں تو یہ دعا پڑھیں۔",
+        arabic:
+          "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
+        meaning:
+          "O Allah, suffice me with what You have made lawful over what You have forbidden, and make me independent of others by Your grace.",
+        meaningUr:
+          "اے اللہ! اپنے حلال کے ذریعے مجھے اپنے حرام سے کافی فرما، اور اپنے فضل سے مجھے اپنے سوا ہر ایک سے بے نیاز کر دے۔",
+        detail: "Jami at-Tirmidhi 3563 · Hasan",
+        source: "Jami at-Tirmidhi 3563",
+      },
+      {
+        id: "daily-reliance-when-worried",
+        title: "Reliance When Afraid or Worried",
+        titleUr: "خوف یا پریشانی کے وقت توکل",
+        purpose: "When you feel afraid or worried, say:",
+        purposeUr: "جب آپ خوف زدہ یا پریشان ہوں تو یہ دعا پڑھیں۔",
+        arabic:
+          "حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+        meaning:
+          "Allah is sufficient for me; none has the right to be worshipped but Him. In Him I place my trust, and He is Lord of the Mighty Throne.",
+        meaningUr:
+          "میرے لیے اللہ کافی ہے، اس کے سوا کوئی معبودِ برحق نہیں۔ میں نے اسی پر بھروسا کیا، اور وہ عرشِ عظیم کا رب ہے۔",
+        detail: "Quran 9:129",
+        source: "Quran 9:129",
+      },
+      {
+        id: "daily-dua-for-the-sick",
+        title: "Dua for Someone Who Is Sick",
+        titleUr: "بیمار کے لیے دعا",
+        purpose: "When someone is sick, say:",
+        purposeUr: "جب کوئی بیمار ہو تو یہ دعا پڑھیں۔",
+        arabic:
+          "اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَأْسَ اشْفِ أَنْتَ الشَّافِي لَا شِفَاءَ إِلَّا شِفَاؤُكَ شِفَاءً لَا يُغَادِرُ سَقَمًا",
+        meaning:
+          "O Allah, Lord of mankind, remove the harm. Heal, for You are the Healer; there is no healing except Your healing, a healing that leaves no sickness.",
+        meaningUr:
+          "اے لوگوں کے رب! تکلیف دور فرما۔ شفا عطا فرما، تو ہی شفا دینے والا ہے؛ تیری شفا کے سوا کوئی شفا نہیں، ایسی شفا جو بیماری باقی نہ چھوڑے۔",
+        detail: "Sahih al-Bukhari 5743",
+        source: "Sahih al-Bukhari 5743",
+      },
+      {
+        id: "daily-good-in-both-lives",
+        title: "Seeking Good in Both Lives",
+        titleUr: "دنیا اور آخرت کی بھلائی",
+        purpose: "And in every situation of life, say:",
+        purposeUr: "زندگی کے ہر حال میں یہ دعا پڑھیں۔",
+        arabic:
+          "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+        meaning:
+          "Our Lord, grant us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.",
+        meaningUr:
+          "اے ہمارے رب! ہمیں دنیا میں بھلائی عطا فرما، آخرت میں بھی بھلائی عطا فرما، اور ہمیں آگ کے عذاب سے بچا۔",
+        detail: "Quran 2:201",
+        source: "Quran 2:201",
       },
     ],
   };
@@ -2098,12 +2411,43 @@ function initializeMuslimDailyFeatures() {
 
       const copy = document.createElement("div");
       copy.className = "azkar-entry-copy";
-      copy.append(
-        textNode("strong", item.title),
-        textNode("p", item.arabic, "azkar-arabic"),
-        textNode("p", item.meaning, "azkar-meaning"),
-        textNode("small", item.detail),
-      );
+      copy.appendChild(textNode("strong", item.title));
+      if (item.titleUr) {
+        const titleUr = textNode("span", item.titleUr, "azkar-title-ur");
+        titleUr.setAttribute("lang", "ur");
+        titleUr.setAttribute("dir", "rtl");
+        copy.appendChild(titleUr);
+      }
+
+      const arabic = textNode("p", item.arabic, "azkar-arabic");
+      arabic.setAttribute("lang", "ar");
+      arabic.setAttribute("dir", "rtl");
+      copy.appendChild(arabic);
+
+      if (item.purpose) {
+        copy.appendChild(textNode("p", item.purpose, "azkar-purpose"));
+        const purposeUr = textNode(
+          "p",
+          item.purposeUr,
+          "azkar-purpose-ur",
+        );
+        purposeUr.setAttribute("lang", "ur");
+        purposeUr.setAttribute("dir", "rtl");
+        copy.appendChild(purposeUr);
+      }
+
+      copy.appendChild(textNode("p", item.meaning, "azkar-meaning"));
+      if (item.meaningUr) {
+        const meaningUr = textNode(
+          "p",
+          item.meaningUr,
+          "azkar-meaning azkar-meaning-ur",
+        );
+        meaningUr.setAttribute("lang", "ur");
+        meaningUr.setAttribute("dir", "rtl");
+        copy.appendChild(meaningUr);
+      }
+      copy.appendChild(textNode("small", item.detail));
 
       const saveButton = textNode(
         "button",
@@ -2122,7 +2466,14 @@ function initializeMuslimDailyFeatures() {
             id: item.id,
             title: item.title,
             content: item.arabic,
-            translation: item.meaning,
+            translation: [
+              item.purpose,
+              item.purposeUr,
+              item.meaning,
+              item.meaningUr,
+            ]
+              .filter(Boolean)
+              .join("\n"),
             source: item.source,
           },
           saveButton,
@@ -2137,26 +2488,38 @@ function initializeMuslimDailyFeatures() {
   }
   function updateAzkarProgress() {
     const key = currentAzkarKey();
-    const total = azkarRoutines[activeAzkarTab].length;
-    const count = (state.azkarChecks[key] || []).length;
+    const items = azkarRoutines[activeAzkarTab];
+    const itemIds = new Set(items.map((item) => item.id));
+    const total = items.length;
+    const count = new Set(
+      (state.azkarChecks[key] || []).filter((id) => itemIds.has(id)),
+    ).size;
     const percent = Math.round((count / total) * 100);
     $("#azkarProgress").style.width = `${percent}%`;
+    $("#azkarProgress").parentElement.setAttribute(
+      "aria-valuenow",
+      String(percent),
+    );
     $("#azkarProgressText").textContent = `${count} of ${total} completed`;
     $("#azkarProgressPercent").textContent = `${percent}%`;
   }
 
-  $$("[data-azkar-tab]").forEach((button) => {
-    button.addEventListener("click", () => {
-      activeAzkarTab = button.dataset.azkarTab;
-      $$("[data-azkar-tab]").forEach((item) =>
-        item.classList.toggle("active", item === button),
-      );
-      renderAzkarChecklist();
+  if (hasAzkarPage) {
+    $$("[data-azkar-tab]").forEach((button) => {
+      button.addEventListener("click", () => {
+        activeAzkarTab = button.dataset.azkarTab;
+        $$("[data-azkar-tab]").forEach((item) => {
+          const isActive = item === button;
+          item.classList.toggle("active", isActive);
+          item.setAttribute("aria-pressed", String(isActive));
+        });
+        renderAzkarChecklist();
+      });
     });
-  });
 
-  renderDuas();
-  renderAzkarChecklist();
+    renderDuas();
+    renderAzkarChecklist();
+  }
 
   // ------------------------------
   // Favorites and bookmarks
@@ -2180,13 +2543,22 @@ function initializeMuslimDailyFeatures() {
       state.favorites.unshift(item);
       toast("Added to saved items.");
     }
-    if (button) button.textContent = removed ? "☆ Save" : "★ Saved";
+    if (button) {
+      button.textContent = removed ? "☆ Save" : "★ Saved";
+      if (button.classList.contains("azkar-save")) {
+        button.setAttribute(
+          "aria-label",
+          removed ? "Save azkar" : "Remove azkar bookmark",
+        );
+      }
+    }
     save();
-    renderBookmarks();
+    if (hasSavedPage) renderBookmarks();
   }
 
   function renderBookmarks() {
     const host = $("#bookmarksList");
+    if (!host) return;
     clear(host);
     if (!state.favorites.length) {
       host.appendChild(
@@ -2218,7 +2590,7 @@ function initializeMuslimDailyFeatures() {
             !(saved.type === item.type && String(saved.id) === String(item.id)),
         );
         save();
-        renderBookmarks();
+        if (hasSavedPage) renderBookmarks();
         toast("Bookmark removed.");
       });
       card.appendChild(remove);
@@ -2226,7 +2598,7 @@ function initializeMuslimDailyFeatures() {
     });
   }
 
-  renderBookmarks();
+  if (hasSavedPage) renderBookmarks();
 
   // ------------------------------
   // Hijri date shown in the hero date card only.
@@ -2235,10 +2607,13 @@ function initializeMuslimDailyFeatures() {
   async function loadHijriToday() {
     try {
       const result = await api(`${ALADHAN}/gToH/${apiDate()}`);
+      const hijriDate = $("#hijriDate");
+      if (!hijriDate) return;
       const h = result.data.hijri;
-      $("#hijriDate").textContent = `${h.day} ${h.month.en} ${h.year} AH`;
+      hijriDate.textContent = `${h.day} ${h.month.en} ${h.year} AH`;
     } catch {
-      $("#hijriDate").textContent = "Unavailable";
+      const hijriDate = $("#hijriDate");
+      if (hijriDate) hijriDate.textContent = "Unavailable";
     }
   }
 
@@ -2282,6 +2657,10 @@ function initializeMuslimDailyFeatures() {
     $("#tasbeehGoalText").textContent =
       `${count.toLocaleString()} of ${target.toLocaleString()} completed`;
     $("#tasbeehProgress").style.width = `${percent}%`;
+    $("#tasbeehProgress").parentElement.setAttribute(
+      "aria-valuenow",
+      String(percent),
+    );
     $("#tasbeehRing").style.setProperty("--tasbeeh-progress", `${percent}%`);
     $("#tasbeehRing").classList.toggle("goal-reached", count >= target);
     $("#tasbeehSaveStatus").textContent = "Saved on this device";
@@ -2302,110 +2681,114 @@ function initializeMuslimDailyFeatures() {
     renderTasbeeh();
   }
 
-  $("#tasbeehZikrSelect").addEventListener("change", (event) => {
-    state.tasbeeh.selected = event.target.value;
-    saveTasbeeh();
-    toast("Dhikr selected.");
-  });
-
-  $("#tasbeehCountBtn").addEventListener("click", () => {
-    state.tasbeeh.count += 1;
-    saveTasbeeh();
-
-    if (state.tasbeeh.count === state.tasbeeh.target) {
-      toast("Alhamdulillah! Your tasbeeh target is complete.");
-      if (navigator.vibrate) navigator.vibrate(120);
-    } else if (state.tasbeeh.count > 0 && state.tasbeeh.count % 33 === 0) {
-      toast(`${state.tasbeeh.count} counts completed. Alhamdulillah!`);
-      if (navigator.vibrate) navigator.vibrate(45);
-    }
-  });
-
-  $("#tasbeehUndo").addEventListener("click", () => {
-    if (state.tasbeeh.count <= 0) return;
-    state.tasbeeh.count -= 1;
-    saveTasbeeh();
-  });
-
-  $("#tasbeehReset").addEventListener("click", () => {
-    if (state.tasbeeh.count === 0) {
-      toast("The counter is already at zero.");
-      return;
-    }
-    state.tasbeeh.count = 0;
-    saveTasbeeh();
-    toast("Tasbeeh counter reset.");
-  });
-
-  $("#tasbeehTargetSelect").addEventListener("change", (event) => {
-    const custom = event.target.value === "custom";
-    $("#tasbeehCustomTarget").hidden = !custom;
-    if (custom) $("#tasbeehCustomTarget").focus();
-    else {
-      state.tasbeeh.target = Number(event.target.value);
+  if (hasTasbeehPage) {
+    $("#tasbeehZikrSelect").addEventListener("change", (event) => {
+      state.tasbeeh.selected = event.target.value;
       saveTasbeeh();
-    }
-  });
+      toast("Dhikr selected.");
+    });
 
-  $("#tasbeehSaveTarget").addEventListener("click", () => {
-    const mode = $("#tasbeehTargetSelect").value;
-    const target =
-      mode === "custom"
-        ? Number($("#tasbeehCustomTarget").value)
-        : Number(mode);
+    $("#tasbeehCountBtn").addEventListener("click", () => {
+      state.tasbeeh.count += 1;
+      saveTasbeeh();
 
-    if (!Number.isInteger(target) || target < 1 || target > 99999) {
-      toast("Enter a target between 1 and 99,999.");
-      return;
-    }
+      if (state.tasbeeh.count === state.tasbeeh.target) {
+        toast("Alhamdulillah! Your tasbeeh target is complete.");
+        if (navigator.vibrate) navigator.vibrate(120);
+      } else if (state.tasbeeh.count > 0 && state.tasbeeh.count % 33 === 0) {
+        toast(`${state.tasbeeh.count} counts completed. Alhamdulillah!`);
+        if (navigator.vibrate) navigator.vibrate(45);
+      }
+    });
 
-    state.tasbeeh.target = target;
-    saveTasbeeh();
-    toast(`Tasbeeh target set to ${target}.`);
-  });
+    $("#tasbeehUndo").addEventListener("click", () => {
+      if (state.tasbeeh.count <= 0) return;
+      state.tasbeeh.count -= 1;
+      saveTasbeeh();
+    });
 
-  $("#addCustomZikr").addEventListener("click", () => {
-    const input = $("#customZikrName");
-    const name = input.value.trim();
+    $("#tasbeehReset").addEventListener("click", () => {
+      if (state.tasbeeh.count === 0) {
+        toast("The counter is already at zero.");
+        return;
+      }
+      state.tasbeeh.count = 0;
+      saveTasbeeh();
+      toast("Tasbeeh counter reset.");
+    });
 
-    if (!name) {
-      toast("Enter a dhikr name first.");
-      input.focus();
-      return;
-    }
+    $("#tasbeehTargetSelect").addEventListener("change", (event) => {
+      const custom = event.target.value === "custom";
+      $("#tasbeehCustomTarget").hidden = !custom;
+      if (custom) $("#tasbeehCustomTarget").focus();
+      else {
+        state.tasbeeh.target = Number(event.target.value);
+        saveTasbeeh();
+      }
+    });
 
-    const existing = [...DEFAULT_ZIKRS, ...state.tasbeeh.customZikrs];
-    if (existing.some((item) => item.toLowerCase() === name.toLowerCase())) {
-      toast("This dhikr is already in your list.");
-      return;
-    }
+    $("#tasbeehSaveTarget").addEventListener("click", () => {
+      const mode = $("#tasbeehTargetSelect").value;
+      const target =
+        mode === "custom"
+          ? Number($("#tasbeehCustomTarget").value)
+          : Number(mode);
 
-    state.tasbeeh.customZikrs.push(name);
-    state.tasbeeh.selected = name;
-    input.value = "";
+      if (!Number.isInteger(target) || target < 1 || target > 99999) {
+        toast("Enter a target between 1 and 99,999.");
+        return;
+      }
+
+      state.tasbeeh.target = target;
+      saveTasbeeh();
+      toast(`Tasbeeh target set to ${target}.`);
+    });
+
+    $("#addCustomZikr").addEventListener("click", () => {
+      const input = $("#customZikrName");
+      const name = input.value.trim();
+
+      if (!name) {
+        toast("Enter a dhikr name first.");
+        input.focus();
+        return;
+      }
+
+      const existing = [...DEFAULT_ZIKRS, ...state.tasbeeh.customZikrs];
+      if (existing.some((item) => item.toLowerCase() === name.toLowerCase())) {
+        toast("This dhikr is already in your list.");
+        return;
+      }
+
+      state.tasbeeh.customZikrs.push(name);
+      state.tasbeeh.selected = name;
+      input.value = "";
+      renderTasbeehOptions();
+      saveTasbeeh();
+      toast("Custom dhikr added.");
+    });
+
+    $("#customZikrName").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") $("#addCustomZikr").click();
+    });
+
     renderTasbeehOptions();
-    saveTasbeeh();
-    toast("Custom dhikr added.");
-  });
-
-  $("#customZikrName").addEventListener("keydown", (event) => {
-    if (event.key === "Enter") $("#addCustomZikr").click();
-  });
-
-  renderTasbeehOptions();
-  renderTasbeeh();
+    renderTasbeeh();
+  }
 
   updateGregorianDate();
-  loadHijriToday();
-  loadPrayerTimes();
+  if (isHomePage) loadHijriToday();
+  if (hasPrayerPage) loadPrayerTimes();
 
-  // Keep the displayed date fresh if the page stays open over midnight.
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) {
-      updateGregorianDate();
-      loadHijriToday();
-    }
-  });
+  if (isHomePage) {
+    visibilityHandler = () => {
+      if (!document.hidden) {
+        updateGregorianDate();
+        loadHijriToday();
+      }
+    };
+    document.addEventListener("visibilitychange", visibilityHandler);
+  }
 
 
 /* ==========================================
@@ -2493,5 +2876,14 @@ function initializeMuslimDailyFeatures() {
   return () => {
     if (countdownTimer) clearInterval(countdownTimer);
     if (toastTimer) clearTimeout(toastTimer);
+    if (visibilityHandler) {
+      document.removeEventListener("visibilitychange", visibilityHandler);
+    }
+    if (qiblaCleanup) qiblaCleanup();
+    if (hasQuranPage) {
+      surahRequestId += 1;
+      stopQuranAudio();
+      quranPlayer = null;
+    }
   };
 }
