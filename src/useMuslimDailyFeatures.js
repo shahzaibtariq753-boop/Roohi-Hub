@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+let sharedPrayerCoordinates = null; // In-memory only; carries GPS across SPA routes.
+
 export function useMuslimDailyFeatures(pathname) {
   useEffect(() => initializeMuslimDailyFeatures(), [pathname]);
 }
@@ -16,8 +18,10 @@ function initializeMuslimDailyFeatures() {
   const $$ = (selector, root = document) => [
     ...root.querySelectorAll(selector),
   ];
-  const isHomePage = Boolean($("#gregorianDate"));
-  const hasPrayerPage = Boolean($("#prayer"));
+  const isHomePage = Boolean($("#home"));
+  const hasPrayerAlarmsPage = Boolean($("#prayerAlarms"));
+  const hasPrayerPage = Boolean($("#prayer")) && !hasPrayerAlarmsPage;
+  const hasPrayerSchedule = hasPrayerPage || hasPrayerAlarmsPage;
   const hasQuranPage = Boolean($("#quran"));
   const hasNamesPage = Boolean($("#names"));
   const hasAzkarPage = Boolean($("#azkar"));
@@ -29,6 +33,17 @@ function initializeMuslimDailyFeatures() {
   const QURAN = "https://api.alquran.cloud/v1";
   const QURAN_AUDIO = "https://cdn.islamic.network/quran/audio/128/ar.alafasy";
   const PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+  const BUILTIN_PRAYER_SOUNDS = [
+    { id: "audio-soft-adhan", label: "Soft Adhan", source: "/audio/soft-adhan.mp3" },
+    { id: "audio-full-adhan", label: "Full Adhan", source: "/audio/full-adhan.mp3" },
+    { id: "audio-islamic-chimes", label: "Islamic Chimes", source: "/audio/islamic-chimes.mp3" },
+    { id: "audio-nature", label: "Nature Sounds", source: "/audio/nature-sounds.mp3" },
+    { id: "audio-water", label: "Water Sounds", source: "/audio/water-sounds.mp3" },
+  ];
+  const PRAYER_SOUND_KEYS = BUILTIN_PRAYER_SOUNDS.map(({ id }) => id);
+  const isPrayerSoundKey = (sound) =>
+    PRAYER_SOUND_KEYS.includes(sound) ||
+    (typeof sound === "string" && /^adhan-[\w-]+$/.test(sound));
   const pad = (value) => String(value).padStart(2, "0");
   const localDateKey = (date = new Date()) =>
     `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -56,6 +71,30 @@ function initializeMuslimDailyFeatures() {
   // Drop data from the removed Ramadan tracker.
   delete state.fastingDays;
   if (!Array.isArray(state.favorites)) state.favorites = [];
+  const savedPrayerPreferences =
+    state.prayerPreferences && typeof state.prayerPreferences === "object"
+      ? state.prayerPreferences
+      : {};
+  state.prayerPreferences = {
+    city:
+      typeof savedPrayerPreferences.city === "string" &&
+      savedPrayerPreferences.city.trim()
+        ? savedPrayerPreferences.city.trim()
+        : "Karachi",
+    country:
+      typeof savedPrayerPreferences.country === "string" &&
+      savedPrayerPreferences.country.trim()
+        ? savedPrayerPreferences.country.trim()
+        : "Pakistan",
+    method: ["1", "2", "3", "4", "5", "13"].includes(
+      String(savedPrayerPreferences.method),
+    )
+      ? String(savedPrayerPreferences.method)
+      : "1",
+    school: ["0", "1"].includes(String(savedPrayerPreferences.school))
+      ? String(savedPrayerPreferences.school)
+      : "1",
+  };
   if (!state.azkarChecks || typeof state.azkarChecks !== "object")
     state.azkarChecks = {};
   if (!state.tasbeeh || typeof state.tasbeeh !== "object")
@@ -71,10 +110,74 @@ function initializeMuslimDailyFeatures() {
     Math.max(1, Number(state.tasbeeh.target) || 33),
   );
   if (!Array.isArray(state.tasbeeh.customZikrs)) state.tasbeeh.customZikrs = [];
+  if (!state.prayerAlerts || typeof state.prayerAlerts !== "object")
+    state.prayerAlerts = {};
+  state.prayerAlerts.soundEnabled =
+    typeof state.prayerAlerts.soundEnabled === "boolean"
+      ? state.prayerAlerts.soundEnabled
+      : true;
+  const legacyPrayerSound = PRAYER_SOUND_KEYS.includes(state.prayerAlerts.prayerSound)
+    ? state.prayerAlerts.prayerSound
+    : "audio-soft-adhan";
+  const savedPrayerSettings =
+    state.prayerAlerts.prayers && typeof state.prayerAlerts.prayers === "object"
+      ? state.prayerAlerts.prayers
+      : {};
+  const normalizeAlarmSettings = (settings = {}, fallbackSound = legacyPrayerSound) => {
+    const savedVolume = Number(settings.volume);
+    return {
+      enabled: settings.enabled !== false,
+      sound: isPrayerSoundKey(settings.sound) ? settings.sound : fallbackSound,
+      volume: Number.isFinite(savedVolume)
+        ? Math.max(0, Math.min(100, savedVolume))
+        : 70,
+      repeatEverySeconds: [0, 5, 10].includes(Number(settings.repeatEverySeconds))
+        ? Number(settings.repeatEverySeconds)
+        : 10,
+      durationSeconds: [10, 30, 60, 120].includes(Number(settings.durationSeconds))
+        ? Number(settings.durationSeconds)
+        : 30,
+      repeatUntilDismissed: settings.repeatUntilDismissed === true,
+    };
+  };
+  state.prayerAlerts.prayers = Object.fromEntries(
+    PRAYERS.map((prayer) => [
+      prayer,
+      normalizeAlarmSettings(savedPrayerSettings[prayer]),
+    ]),
+  );
+  state.prayerAlerts.snoozeMinutes = [5, 10, 15].includes(
+    Number(state.prayerAlerts.snoozeMinutes),
+  )
+    ? Number(state.prayerAlerts.snoozeMinutes)
+    : 5;
+  state.prayerAlerts.alarms = Array.isArray(state.prayerAlerts.alarms)
+    ? state.prayerAlerts.alarms
+        .filter(
+          (alarm) =>
+            alarm &&
+            PRAYERS.includes(alarm.prayer) &&
+            /^([01]\d|2[0-3]):[0-5]\d$/.test(alarm.time),
+        )
+        .map((alarm, index) => ({
+          id:
+            typeof alarm.id === "string" && alarm.id
+              ? alarm.id
+              : `custom-${alarm.prayer}-${index}`,
+          prayer: alarm.prayer,
+          time: alarm.time,
+          ...normalizeAlarmSettings(alarm, legacyPrayerSound),
+        }))
+    : [];
+  state.prayerAlerts.alarms = state.prayerAlerts.alarms.filter(
+    (alarm, index, alarms) =>
+      alarms.findIndex((entry) => entry.prayer === alarm.prayer) === index,
+  );
 
   let toastTimer = null;
+  let isActive = true;
   let prayerData = null;
-  let locationData = null; // Coordinates are deliberately not persisted.
+  let locationData = sharedPrayerCoordinates;
   let nextPrayerTarget = null;
   let countdownTimer = null;
   let prayerRequestId = 0;
@@ -82,6 +185,22 @@ function initializeMuslimDailyFeatures() {
   let lastPrayerTickAt = null;
   let lastDateRefreshAttemptAt = 0;
   const announcedPrayerTimes = new Set();
+  const announcedCustomAlarms = new Set();
+  let alarmAudioContext = null;
+  const adhanSounds = new Map();
+  let prayerAlarmDatabase = null;
+  let activeAlarm = null;
+  let pendingAlarms = [];
+  let alarmRepeatTimer = null;
+  let alarmDurationTimer = null;
+  let alarmSnoozeTimer = null;
+  let previewAlarmTimer = null;
+  let activePreviewSound = null;
+  let activeAlarmAudio = null;
+  let activeAlarmObjectUrl = null;
+  let activeAlarmMediaSource = null;
+  let activeAlarmMediaGain = null;
+  const activeAlarmOscillators = new Set();
   let allNames = [];
   let activeAzkarTab = "morning";
   let currentSurah = null;
@@ -162,7 +281,7 @@ function initializeMuslimDailyFeatures() {
   applyTheme();
 
   function updateGregorianDate() {
-    const gregorianDate = $("#gregorianDate");
+    const gregorianDate = $("#gregorianDate, #prayerGregorianDate");
     if (gregorianDate) {
       gregorianDate.textContent = new Intl.DateTimeFormat(undefined, {
         weekday: "short",
@@ -279,8 +398,7 @@ function initializeMuslimDailyFeatures() {
   // Live prayer times
   // ------------------------------
   function buildPrayerUrl(dateKey = dateKeyAtZone(prayerData?.meta?.timezone)) {
-    const method = $("#methodSelect").value;
-    const school = $("#schoolSelect").value;
+    const { method, school, city, country } = state.prayerPreferences;
     const params = new URLSearchParams({ method, school });
     const date = dateKey.split("-").reverse().join("-");
 
@@ -290,8 +408,6 @@ function initializeMuslimDailyFeatures() {
       return `${ALADHAN}/timings/${date}?${params.toString()}`;
     }
 
-    const city = $("#cityInput").value.trim();
-    const country = $("#countryInput").value.trim();
     if (!city || !country) {
       throw new Error(
         "Enter both a city and country, or use your device location.",
@@ -347,13 +463,19 @@ function initializeMuslimDailyFeatures() {
   function updateNextPrayer(timings, timeZone) {
     nextPrayerTarget = findNextPrayer(timings, timeZone);
     if (!nextPrayerTarget) {
-      $("#nextPrayerLabel").textContent = "Next prayer: unavailable";
-      $("#nextPrayerCountdown").textContent = "--:--:--";
+      const label = $("#nextPrayerLabel");
+      const countdown = $("#nextPrayerCountdown");
+      if (label) label.textContent = "Next prayer: unavailable";
+      if (countdown) countdown.textContent = "--:--:--";
       return;
     }
 
-    $("#nextPrayerLabel").textContent =
-      `Next prayer: ${nextPrayerTarget.name}${nextPrayerTarget.tomorrow ? " (tomorrow)" : ""}`;
+    const label = $("#nextPrayerLabel");
+    const countdown = $("#nextPrayerCountdown");
+    if (label) {
+      label.textContent =
+        `Next prayer: ${nextPrayerTarget.name}${nextPrayerTarget.tomorrow ? " (tomorrow)" : ""}`;
+    }
     $$(".time-item").forEach((item) => {
       item.classList.toggle(
         "active",
@@ -366,11 +488,732 @@ function initializeMuslimDailyFeatures() {
     const hours = Math.floor(difference / 3600000);
     const minutes = Math.floor((difference % 3600000) / 60000);
     const seconds = Math.floor((difference % 60000) / 1000);
-    $("#nextPrayerCountdown").textContent =
-      `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+    if (countdown) {
+      countdown.textContent =
+        `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+    }
+  }
+
+  function getAlarmAudioContext() {
+    const AudioContextConstructor =
+      window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor)
+      throw new Error("Audio playback is not supported by this browser.");
+    if (!alarmAudioContext) alarmAudioContext = new AudioContextConstructor();
+    return alarmAudioContext;
+  }
+
+  async function prepareAlarmAudio() {
+    const audioContext = getAlarmAudioContext();
+    if (audioContext.state === "suspended") await audioContext.resume();
+  }
+
+  function openPrayerAlarmDatabase() {
+    if (prayerAlarmDatabase) return Promise.resolve(prayerAlarmDatabase);
+    if (!window.indexedDB)
+      return Promise.reject(new Error("Local audio storage is not supported."));
+
+    return new Promise((resolve, reject) => {
+      const request = window.indexedDB.open("roohi-hub-prayer-audio", 1);
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains("adhan-recordings"))
+          database.createObjectStore("adhan-recordings", { keyPath: "id" });
+      };
+      request.onsuccess = () => {
+        prayerAlarmDatabase = request.result;
+        resolve(prayerAlarmDatabase);
+      };
+      request.onerror = () =>
+        reject(request.error || new Error("Could not open local audio storage."));
+      request.onblocked = () =>
+        reject(new Error("Local audio storage is blocked by another tab."));
+    });
+  }
+
+  async function runAdhanStore(mode, action) {
+    const database = await openPrayerAlarmDatabase();
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction("adhan-recordings", mode);
+      let request;
+      transaction.oncomplete = () => resolve(request?.result);
+      transaction.onerror = () =>
+        reject(
+          transaction.error ||
+            request?.error ||
+            new Error("Local audio storage failed."),
+        );
+      transaction.onabort = () =>
+        reject(
+          transaction.error ||
+            request?.error ||
+            new Error("Local audio storage was interrupted."),
+        );
+      try {
+        request = action(transaction.objectStore("adhan-recordings"));
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
+  function getSoundLabel(sound) {
+    const builtin = BUILTIN_PRAYER_SOUNDS.find((entry) => entry.id === sound);
+    if (builtin) return builtin.label;
+    return adhanSounds.get(sound)?.name || "Unavailable Adhan recording";
+  }
+
+  function createSoundSelect(value, className = "") {
+    const select = document.createElement("select");
+    if (className) select.className = className;
+    select.dataset.soundSelect = "";
+    const builtins = document.createElement("optgroup");
+    builtins.label = "Built-in sounds";
+    BUILTIN_PRAYER_SOUNDS.forEach(({ id, label }) => {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = label;
+      builtins.appendChild(option);
+    });
+    select.appendChild(builtins);
+    if (adhanSounds.size) {
+      const recordings = document.createElement("optgroup");
+      recordings.label = "Adhan recordings on this device";
+      adhanSounds.forEach(({ id, name }) => {
+        const option = document.createElement("option");
+        option.value = id;
+        option.textContent = name;
+        recordings.appendChild(option);
+      });
+      select.appendChild(recordings);
+    }
+    select.value = value;
+    if (select.value !== value) select.value = "audio-soft-adhan";
+    return select;
+  }
+
+  function refreshSoundSelects() {
+    $$("[data-sound-select]").forEach((select) => {
+      const value = select.value || select.dataset.savedSound || "audio-soft-adhan";
+      const updated = createSoundSelect(value, select.className);
+      updated.id = select.id;
+      Object.entries(select.dataset).forEach(([key, dataValue]) => {
+        updated.dataset[key] = dataValue;
+      });
+      if (select.hasAttribute("aria-label"))
+        updated.setAttribute("aria-label", select.getAttribute("aria-label"));
+      updated.dataset.savedSound = updated.value;
+      select.replaceWith(updated);
+      const preview = updated.closest("label")?.querySelector("[data-preview-sound]");
+      if (preview) {
+        preview.dataset.sound = updated.value;
+        updated.addEventListener("change", () => {
+          preview.dataset.sound = updated.value;
+        });
+      }
+    });
+  }
+
+  function addSelectField(parent, title, value, options, dataset, className = "") {
+    const label = document.createElement("label");
+    if (className) label.className = className;
+    label.appendChild(textNode("span", title));
+    const select = document.createElement("select");
+    Object.entries(dataset).forEach(([key, dataValue]) => {
+      select.dataset[key] = dataValue;
+    });
+    options.forEach(([optionValue, optionLabel]) => {
+      const option = document.createElement("option");
+      option.value = optionValue;
+      option.textContent = optionLabel;
+      select.appendChild(option);
+    });
+    select.value = String(value);
+    label.appendChild(select);
+    parent.appendChild(label);
+    return select;
+  }
+
+  function addSoundField(parent, value, dataset) {
+    const label = document.createElement("label");
+    label.className = "prayer-alarm-control prayer-alarm-sound-control";
+    label.appendChild(textNode("span", "Sound"));
+    const select = createSoundSelect(value);
+    select.setAttribute(
+      "aria-label",
+      dataset.prayer
+        ? `${dataset.prayer} prayer alarm sound`
+        : "Custom prayer alarm sound",
+    );
+    Object.entries(dataset).forEach(([key, dataValue]) => {
+      select.dataset[key] = dataValue;
+    });
+    label.appendChild(select);
+    const preview = textNode("button", "Preview", "outline-button prayer-alarm-preview");
+    preview.type = "button";
+    preview.dataset.previewSound = "";
+    preview.dataset.sound = value;
+    if (dataset.prayer) preview.dataset.prayer = dataset.prayer;
+    if (dataset.alarmId) preview.dataset.alarmId = dataset.alarmId;
+    label.appendChild(preview);
+    select.addEventListener("change", () => {
+      preview.dataset.sound = select.value;
+    });
+    parent.appendChild(label);
+    return select;
+  }
+
+  function addVolumeField(parent, volume, dataset, outputId = "") {
+    const label = document.createElement("label");
+    label.className = "prayer-alarm-control prayer-alarm-volume-control";
+    const title = document.createElement("span");
+    title.textContent = "Volume ";
+    const output = document.createElement("output");
+    output.textContent = `${volume}%`;
+    if (outputId) output.id = outputId;
+    title.appendChild(output);
+    const input = document.createElement("input");
+    input.type = "range";
+    input.min = "0";
+    input.max = "100";
+    input.step = "5";
+    input.value = String(volume);
+    Object.entries(dataset).forEach(([key, dataValue]) => {
+      input.dataset[key] = dataValue;
+    });
+    input.addEventListener("input", () => {
+      output.textContent = `${input.value}%`;
+    });
+    label.append(title, input);
+    parent.appendChild(label);
+  }
+
+  function addAlarmRepeatSettings(parent, settings, dataset) {
+    const fieldData = (field) =>
+      dataset.prayer
+        ? { ...dataset, prayerField: field }
+        : { ...dataset, alarmField: field };
+    addSelectField(
+      parent,
+      "Repeat",
+      settings.repeatEverySeconds,
+      [["0", "Once"], ["5", "Every 5 sec"], ["10", "Every 10 sec"]],
+      fieldData("repeatEverySeconds"),
+    );
+    addSelectField(
+      parent,
+      "Play for",
+      settings.durationSeconds,
+      [["10", "10 sec"], ["30", "30 sec"], ["60", "1 min"], ["120", "2 min"]],
+      fieldData("durationSeconds"),
+    );
+    const repeatLabel = document.createElement("label");
+    repeatLabel.className = "prayer-repeat-until-dismissed";
+    const repeatInput = document.createElement("input");
+    repeatInput.type = "checkbox";
+    repeatInput.checked = settings.repeatUntilDismissed;
+    if (dataset.prayer) repeatInput.dataset.prayerField = "repeatUntilDismissed";
+    else repeatInput.dataset.alarmField = "repeatUntilDismissed";
+    Object.entries(dataset).forEach(([key, dataValue]) => {
+      repeatInput.dataset[key] = dataValue;
+    });
+    repeatLabel.append(repeatInput, textNode("span", "Repeat until dismissed"));
+    parent.appendChild(repeatLabel);
+  }
+
+  function addAlarmToggle(parent, enabled, title, dataset) {
+    const label = document.createElement("label");
+    label.className = "prayer-alarm-enabled";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = enabled;
+    input.setAttribute("aria-label", title);
+    Object.entries(dataset).forEach(([key, dataValue]) => {
+      input.dataset[key] = dataValue;
+    });
+    label.append(input, textNode("span", enabled ? "On" : "Off"));
+    parent.appendChild(label);
+  }
+
+  function renderPrayerAlarmSettings() {
+    const host = $("#prayerIndividualSettings");
+    if (!host) return;
+    host.replaceChildren();
+    PRAYERS.forEach((prayer) => {
+      const settings = state.prayerAlerts.prayers[prayer];
+      const card = document.createElement("article");
+      card.className = "prayer-individual-card";
+      const heading = document.createElement("div");
+      heading.className = "prayer-individual-heading";
+      heading.appendChild(textNode("strong", prayer));
+      addAlarmToggle(heading, settings.enabled, `Enable ${prayer} prayer alarm`, {
+        prayer,
+        prayerField: "enabled",
+      });
+      card.appendChild(heading);
+      const controls = document.createElement("div");
+      controls.className = "prayer-individual-controls";
+      addSoundField(controls, settings.sound, { prayer, prayerField: "sound" });
+      addVolumeField(controls, settings.volume, { prayer, prayerField: "volume" });
+      addAlarmRepeatSettings(controls, settings, { prayer });
+      card.appendChild(controls);
+      host.appendChild(card);
+    });
+  }
+
+  function renderAdhanLibrary() {
+    const host = $("#prayerAdhanLibrary");
+    if (!host) return;
+    host.replaceChildren();
+    adhanSounds.forEach(({ id, name }) => {
+      const item = document.createElement("div");
+      item.className = "prayer-audio-library-item";
+      item.appendChild(textNode("span", name));
+      const remove = textNode("button", "Remove", "outline-button");
+      remove.type = "button";
+      remove.dataset.removeAdhan = id;
+      remove.setAttribute("aria-label", `Remove ${name} recording`);
+      item.appendChild(remove);
+      host.appendChild(item);
+    });
+    refreshSoundSelects();
+  }
+
+  async function loadAdhanLibrary() {
+    if (!window.indexedDB) {
+      const status = $("#prayerSoundStatus");
+      if (status)
+        status.textContent =
+          "Your browser does not support local Adhan audio storage.";
+      return;
+    }
+    try {
+      const recordings = await runAdhanStore(
+        "readonly",
+        (store) => store.getAll(),
+      );
+      if (!isActive || !hasPrayerAlarmsPage) return;
+      adhanSounds.clear();
+      recordings.forEach((recording) => adhanSounds.set(recording.id, recording));
+      renderAdhanLibrary();
+      renderPrayerAlarmSettings();
+      focusLinkedPrayerSetting();
+      renderCustomPrayerAlarms();
+      fillCustomAlarmForm();
+    } catch (error) {
+      console.error("Could not load local Adhan recordings:", error);
+      const status = $("#prayerSoundStatus");
+      if (status)
+        status.textContent =
+          "Saved Adhan recordings could not be loaded from this device.";
+    }
+  }
+
+  async function importAdhanRecording(file) {
+    if (!file) return;
+    const isAudioFile =
+      file.type.startsWith("audio/") ||
+      /\.(mp3|m4a|aac|wav|ogg|opus|webm)$/i.test(file.name);
+    if (!isAudioFile || file.size > 25 * 1024 * 1024) {
+      toast("Choose an audio file smaller than 25 MB.");
+      return;
+    }
+    try {
+      const id = `adhan-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const recording = {
+        id,
+        name: file.name.replace(/\.[^.]+$/, "").slice(0, 60) || "Adhan recording",
+        blob: file,
+      };
+      await runAdhanStore("readwrite", (store) => store.put(recording));
+      if (!isActive || !hasPrayerAlarmsPage) return;
+      adhanSounds.set(id, recording);
+      renderAdhanLibrary();
+      renderPrayerAlarmSettings();
+      renderCustomPrayerAlarms();
+      $("#prayerAlarmSound").value = id;
+      toast("Adhan audio imported on this device.");
+    } catch (error) {
+      console.error("Could not import Adhan audio:", error);
+      const status = $("#prayerSoundStatus");
+      if (status)
+        status.textContent =
+          "Adhan audio could not be saved. Check device storage and try again.";
+    }
+  }
+
+  async function removeAdhanRecording(id) {
+    try {
+      await runAdhanStore("readwrite", (store) => store.delete(id));
+      if (!isActive || !hasPrayerAlarmsPage) return;
+      if (activeAlarm?.sound === id) stopAlarmPlayback();
+      adhanSounds.delete(id);
+      Object.values(state.prayerAlerts.prayers).forEach((settings) => {
+        if (settings.sound === id) settings.sound = "audio-soft-adhan";
+      });
+      state.prayerAlerts.alarms.forEach((alarm) => {
+        if (alarm.sound === id) alarm.sound = "audio-soft-adhan";
+      });
+      save();
+      renderAdhanLibrary();
+      renderPrayerAlarmSettings();
+      renderCustomPrayerAlarms();
+      toast("Adhan recording removed from this device.");
+    } catch (error) {
+      console.error("Could not remove Adhan audio:", error);
+      const status = $("#prayerSoundStatus");
+      if (status)
+        status.textContent =
+          "Adhan audio could not be removed from this device.";
+    }
+  }
+
+  function renderCustomPrayerAlarms() {
+    const host = $("#prayerAlarmList");
+    if (!host) return;
+    host.replaceChildren();
+    if (!state.prayerAlerts.alarms.length) {
+      host.append(
+        textNode("p", "No custom alarms yet. Add one for any prayer.", "prayer-alarm-empty"),
+      );
+      return;
+    }
+
+    state.prayerAlerts.alarms.forEach((alarm) => {
+      const row = document.createElement("article");
+      row.className = "prayer-alarm-row";
+      row.dataset.alarmId = alarm.id;
+      const heading = document.createElement("div");
+      heading.className = "prayer-alarm-details";
+      heading.append(
+        textNode("strong", alarm.prayer),
+        textNode("span", `${alarm.time} · ${getSoundLabel(alarm.sound)}`),
+      );
+      addAlarmToggle(heading, alarm.enabled, `Enable ${alarm.prayer} custom alarm`, {
+        alarmId: alarm.id,
+        alarmField: "enabled",
+      });
+      const remove = textNode("button", "Remove", "outline-button prayer-alarm-remove");
+      remove.type = "button";
+      remove.dataset.removeAlarm = alarm.id;
+      remove.setAttribute("aria-label", `Remove ${alarm.prayer} custom alarm`);
+      const details = document.createElement("details");
+      details.className = "prayer-custom-alarm-settings";
+      details.appendChild(textNode("summary", "Alarm settings"));
+      const form = document.createElement("div");
+      form.className = "prayer-custom-alarm-controls";
+      const timeLabel = document.createElement("label");
+      timeLabel.className = "prayer-alarm-control";
+      timeLabel.appendChild(textNode("span", "Alarm time"));
+      const timeInput = document.createElement("input");
+      timeInput.type = "time";
+      timeInput.required = true;
+      timeInput.value = alarm.time;
+      timeInput.dataset.alarmId = alarm.id;
+      timeInput.dataset.alarmField = "time";
+      timeLabel.appendChild(timeInput);
+      form.appendChild(timeLabel);
+      addSoundField(form, alarm.sound, { alarmId: alarm.id, alarmField: "sound" });
+      addVolumeField(form, alarm.volume, { alarmId: alarm.id, alarmField: "volume" });
+      addAlarmRepeatSettings(form, alarm, { alarmId: alarm.id });
+      details.appendChild(form);
+      row.append(heading, remove, details);
+      host.appendChild(row);
+    });
+    refreshSoundSelects();
+  }
+
+  function stopAlarmAudioSource(resetPreview = true) {
+    if (activeAlarmAudio) {
+      activeAlarmAudio.pause();
+      activeAlarmAudio.currentTime = 0;
+      activeAlarmAudio = null;
+    }
+    if (activeAlarmMediaSource) {
+      activeAlarmMediaSource.disconnect();
+      activeAlarmMediaSource = null;
+    }
+    if (activeAlarmMediaGain) {
+      activeAlarmMediaGain.disconnect();
+      activeAlarmMediaGain = null;
+    }
+    if (activeAlarmObjectUrl) {
+      URL.revokeObjectURL(activeAlarmObjectUrl);
+      activeAlarmObjectUrl = null;
+    }
+    activeAlarmOscillators.forEach((oscillator) => oscillator.stop());
+    activeAlarmOscillators.clear();
+    if (resetPreview) {
+      activePreviewSound = null;
+      resetPreviewControls();
+    }
+  }
+
+  function resetPreviewControls() {
+    $$("[data-preview-sound], #testPrayerAlarmSound").forEach((button) => {
+      button.textContent = "Preview";
+    });
+  }
+
+  async function playOneAlarmSound(sound, volume = 70, preservePreview = false) {
+    if (volume <= 0) return;
+    if (sound.startsWith("audio-")) {
+      const builtin = BUILTIN_PRAYER_SOUNDS.find((entry) => entry.id === sound);
+      if (!builtin?.source) throw new Error("This alarm audio is unavailable.");
+      stopAlarmAudioSource(!preservePreview);
+      const audio = new Audio(builtin.source);
+      activeAlarmAudio = audio;
+      try {
+        const AudioContextConstructor =
+          window.AudioContext || window.webkitAudioContext;
+        if (AudioContextConstructor) {
+          const audioContext = getAlarmAudioContext();
+          if (audioContext.state === "suspended") await audioContext.resume();
+          activeAlarmMediaSource = audioContext.createMediaElementSource(audio);
+          activeAlarmMediaGain = audioContext.createGain();
+          activeAlarmMediaGain.gain.setValueAtTime(
+            Math.max(0, Math.min(1, volume / 100)),
+            audioContext.currentTime,
+          );
+          activeAlarmMediaSource.connect(activeAlarmMediaGain);
+          activeAlarmMediaGain.connect(audioContext.destination);
+          audio.volume = 1;
+        } else {
+          audio.volume = Math.max(0, Math.min(1, volume / 100));
+        }
+        audio.onended = () => {
+          if (activeAlarmAudio === audio) activeAlarmAudio = null;
+          if (activeAlarmMediaSource) {
+            activeAlarmMediaSource.disconnect();
+            activeAlarmMediaSource = null;
+          }
+          if (activeAlarmMediaGain) {
+            activeAlarmMediaGain.disconnect();
+            activeAlarmMediaGain = null;
+          }
+          activePreviewSound = null;
+          resetPreviewControls();
+        };
+        await audio.play();
+      } catch (error) {
+        stopAlarmAudioSource(!preservePreview);
+        throw error;
+      }
+      return;
+    }
+    if (sound.startsWith("adhan-")) {
+      const recording = adhanSounds.get(sound);
+      if (!recording) throw new Error("This Adhan recording is not available.");
+      stopAlarmAudioSource(!preservePreview);
+      const source = URL.createObjectURL(recording.blob);
+      const audio = new Audio(source);
+      activeAlarmObjectUrl = source;
+      activeAlarmAudio = audio;
+      try {
+        const AudioContextConstructor =
+          window.AudioContext || window.webkitAudioContext;
+        if (AudioContextConstructor) {
+          const audioContext = getAlarmAudioContext();
+          if (audioContext.state === "suspended") await audioContext.resume();
+          activeAlarmMediaSource = audioContext.createMediaElementSource(audio);
+          activeAlarmMediaGain = audioContext.createGain();
+          activeAlarmMediaGain.gain.setValueAtTime(
+            Math.max(0, Math.min(1, volume / 100)),
+            audioContext.currentTime,
+          );
+          activeAlarmMediaSource.connect(activeAlarmMediaGain);
+          activeAlarmMediaGain.connect(audioContext.destination);
+          audio.volume = 1;
+        } else {
+          audio.volume = Math.max(0, Math.min(1, volume / 100));
+        }
+        audio.onended = () => {
+          if (activeAlarmAudio === audio) activeAlarmAudio = null;
+          if (activeAlarmObjectUrl === source) {
+            activeAlarmObjectUrl = null;
+            if (activeAlarmMediaSource) {
+              activeAlarmMediaSource.disconnect();
+              activeAlarmMediaSource = null;
+            }
+            if (activeAlarmMediaGain) {
+              activeAlarmMediaGain.disconnect();
+              activeAlarmMediaGain = null;
+            }
+          }
+          URL.revokeObjectURL(source);
+        };
+        await audio.play();
+      } catch (error) {
+        stopAlarmAudioSource();
+        throw error;
+      }
+      return;
+    }
+
+    throw new Error("This alarm sound is unavailable.");
+  }
+
+  async function previewAlarmSound(sound, volume, button = null) {
+    clearTimeout(previewAlarmTimer);
+    if (activePreviewSound === sound) {
+      stopAlarmAudioSource();
+      const status = $("#prayerSoundStatus");
+      if (status) status.textContent = "Sound preview stopped.";
+      if (button) button.textContent = "Preview";
+      return;
+    }
+    stopAlarmAudioSource();
+    activePreviewSound = sound;
+    if (button) button.textContent = "Stop";
+    try {
+      await playOneAlarmSound(sound, volume, true);
+      const status = $("#prayerSoundStatus");
+      if (status) status.textContent = `Previewing ${getSoundLabel(sound)}.`;
+      previewAlarmTimer = setTimeout(
+        stopAlarmAudioSource,
+        sound.startsWith("adhan-") || sound.startsWith("audio-") ? 15000 : 1500,
+      );
+    } catch (error) {
+      console.error("Could not preview prayer alarm sound:", error);
+      const status = $("#prayerSoundStatus");
+      if (status)
+        status.textContent =
+          "Sound preview could not play. Tap Preview again and check your device volume.";
+      activePreviewSound = null;
+      if (button) button.textContent = "Preview";
+    }
+  }
+
+  function renderRingingAlarm() {
+    const overlay = $("#prayerAlarmRinging");
+    if (!overlay) return;
+    overlay.hidden = !activeAlarm;
+    if (!activeAlarm) return;
+    $("#prayerAlarmRingingTitle").textContent = `${activeAlarm.title} alarm`;
+    $("#prayerAlarmRingingStatus").textContent = activeAlarm.snoozed
+      ? "Your snoozed alarm is ringing."
+      : "Alarm is ringing. Keep this page open for playback.";
+    $("#snoozePrayerAlarm").textContent =
+      `Snooze ${state.prayerAlerts.snoozeMinutes} min`;
+    $("#snoozePrayerAlarm").focus();
+  }
+
+  function stopAlarmPlayback() {
+    clearInterval(alarmRepeatTimer);
+    clearTimeout(alarmDurationTimer);
+    clearTimeout(previewAlarmTimer);
+    alarmRepeatTimer = null;
+    alarmDurationTimer = null;
+    stopAlarmAudioSource();
+  }
+
+  async function playActiveAlarmSound() {
+    const ringingAlarm = activeAlarm;
+    if (!ringingAlarm || !state.prayerAlerts.soundEnabled) return;
+    try {
+      await playOneAlarmSound(ringingAlarm.sound, ringingAlarm.volume);
+      if (activeAlarm !== ringingAlarm) return;
+      const status = $("#prayerSoundStatus");
+      if (status) status.textContent = `Playing ${getSoundLabel(ringingAlarm.sound)}.`;
+    } catch (error) {
+      console.error("Could not play prayer alarm sound:", error);
+      if (activeAlarm !== ringingAlarm) return;
+      const status = $("#prayerSoundStatus");
+      if (status)
+        status.textContent =
+          "Alarm audio could not play. Check browser sound permission and device volume.";
+    }
+  }
+
+  function startAlarmRepeatTimer(alarm) {
+    clearInterval(alarmRepeatTimer);
+    alarmRepeatTimer = null;
+    if (!state.prayerAlerts.soundEnabled) return;
+    const intervalSeconds = alarm.repeatUntilDismissed
+      ? alarm.repeatEverySeconds || 5
+      : alarm.repeatEverySeconds;
+    if (intervalSeconds)
+      alarmRepeatTimer = setInterval(
+        playActiveAlarmSound,
+        intervalSeconds * 1000,
+      );
+  }
+
+  function startAlarmSession(alarm) {
+    if (activeAlarm) {
+      pendingAlarms.push(alarm);
+      return;
+    }
+    clearTimeout(previewAlarmTimer);
+    activeAlarm = alarm;
+    renderRingingAlarm();
+    playActiveAlarmSound();
+    startAlarmRepeatTimer(alarm);
+    if (!alarm.repeatUntilDismissed)
+      alarmDurationTimer = setTimeout(
+        dismissActiveAlarm,
+        alarm.durationSeconds * 1000,
+      );
+  }
+
+  function startNextPendingAlarm() {
+    const next = pendingAlarms.shift();
+    if (next) startAlarmSession(next);
+  }
+
+  function dismissActiveAlarm() {
+    stopAlarmPlayback();
+    activeAlarm = null;
+    renderRingingAlarm();
+    if (pendingAlarms.length) startNextPendingAlarm();
+    else $("#enablePrayerNotifications")?.focus();
+  }
+
+  function snoozeActiveAlarm() {
+    if (!activeAlarm) return;
+    const snoozedAlarm = { ...activeAlarm, snoozed: true };
+    stopAlarmPlayback();
+    activeAlarm = null;
+    renderRingingAlarm();
+    clearTimeout(alarmSnoozeTimer);
+    alarmSnoozeTimer = setTimeout(
+      () => startAlarmSession(snoozedAlarm),
+      state.prayerAlerts.snoozeMinutes * 60000,
+    );
+    startNextPendingAlarm();
+  }
+
+  function stopActiveAlarmSound() {
+    if (!activeAlarm) return;
+    stopAlarmPlayback();
+    $("#prayerAlarmRingingStatus").textContent =
+      "Sound stopped. Dismiss the alarm when you are ready.";
+  }
+
+  function announceCustomPrayerAlarm(alarm, dateKey) {
+    toast(`${alarm.prayer} custom alarm.`);
+    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      try {
+        new Notification(`${alarm.prayer} alarm`, {
+          body: `Your ${alarm.prayer} alarm is scheduled for ${alarm.time}.`,
+          tag: `roohi-hub-custom-prayer-${dateKey}-${alarm.id}`,
+        });
+      } catch (error) {
+        console.error("Could not display custom prayer notification:", error);
+      }
+    }
+    startAlarmSession({
+      title: `${alarm.prayer} custom`,
+      sound: alarm.sound,
+      volume: alarm.volume,
+      repeatEverySeconds: alarm.repeatEverySeconds,
+      durationSeconds: alarm.durationSeconds,
+      repeatUntilDismissed: alarm.repeatUntilDismissed,
+    });
   }
 
   function announcePrayer(name, timeZone) {
+    const settings = state.prayerAlerts.prayers[name];
     const alertStatus = $("#prayerAlertStatus");
     toast(`${name} time has begun.`);
     if (typeof Notification !== "undefined" && Notification.permission === "granted") {
@@ -384,10 +1227,228 @@ function initializeMuslimDailyFeatures() {
         toast("Prayer notification could not be displayed.");
       }
     }
-
-    if (alertStatus) {
-      alertStatus.textContent = `Reminder sent for ${name} · ${timeZone || "local time"}`;
+    if (hasPrayerAlarmsPage && settings.enabled) {
+      startAlarmSession({ title: name, ...settings });
     }
+    if (alertStatus)
+      alertStatus.textContent = `Reminder sent for ${name} · ${timeZone || "local time"}`;
+  }
+
+  function getControlValue(control) {
+    if (control.type === "checkbox") return control.checked;
+    if (control.type === "range" || control.type === "number")
+      return Number(control.value);
+    return control.value;
+  }
+
+  function updateAlarmSetting(control) {
+    const field = control.dataset.prayerField || control.dataset.alarmField;
+    const rawValue = getControlValue(control);
+    const value = ["volume", "repeatEverySeconds", "durationSeconds"].includes(field)
+      ? Number(rawValue)
+      : rawValue;
+    if (control.dataset.prayer && control.dataset.prayerField) {
+      state.prayerAlerts.prayers[control.dataset.prayer][
+        control.dataset.prayerField
+      ] = value;
+    } else if (control.dataset.alarmId && control.dataset.alarmField) {
+      const alarm = state.prayerAlerts.alarms.find(
+        (entry) => entry.id === control.dataset.alarmId,
+      );
+      if (!alarm) return;
+      alarm[control.dataset.alarmField] = value;
+      const summary = control.closest(".prayer-alarm-row")?.querySelector(
+        ".prayer-alarm-details span",
+      );
+      if (summary)
+        summary.textContent = `${alarm.time} · ${getSoundLabel(alarm.sound)}`;
+    } else {
+      return;
+    }
+    save();
+    if (control.dataset.prayerField === "enabled")
+      renderPrayerAlarmSettings();
+    if (control.dataset.alarmField === "enabled")
+      renderCustomPrayerAlarms();
+  }
+
+  function previewAlarmControl(button) {
+    const label = button.closest("label");
+    const select = label?.querySelector("[data-sound-select]");
+    const host = button.closest(".prayer-individual-card, .prayer-custom-alarm-controls");
+    const volume = host?.querySelector('[data-prayer-field="volume"], [data-alarm-field="volume"]');
+    const sound = select?.value || button.dataset.sound || "audio-soft-adhan";
+    previewAlarmSound(sound, volume ? Number(volume.value) : 70, button);
+  }
+
+  function fillCustomAlarmForm() {
+    const prayer = $("#prayerAlarmPrayer").value;
+    const existing = state.prayerAlerts.alarms.find(
+      (alarm) => alarm.prayer === prayer,
+    );
+    const settings = existing || state.prayerAlerts.prayers[prayer];
+    $("#prayerAlarmTime").value = existing?.time || "";
+    $("#prayerAlarmSound").value = settings.sound;
+    $("#prayerAlarmVolume").value = settings.volume;
+    $("#prayerAlarmVolumeOutput").textContent = `${settings.volume}%`;
+    $("#prayerAlarmRepeat").value = String(settings.repeatEverySeconds);
+    $("#prayerAlarmDuration").value = String(settings.durationSeconds);
+    $("#prayerAlarmRepeatUntilDismissed").checked =
+      settings.repeatUntilDismissed;
+  }
+
+  function focusLinkedPrayerSetting() {
+    const requestedPrayer = new URLSearchParams(window.location.search).get("prayer");
+    if (!PRAYERS.includes(requestedPrayer)) return;
+    const card = $$(".prayer-individual-card").find(
+      (item) =>
+        item.querySelector(".prayer-individual-heading strong")?.textContent ===
+        requestedPrayer,
+    );
+    if (!card) return;
+    card.classList.add("is-linked-prayer");
+    window.setTimeout(() => {
+      if (!isActive || !card.isConnected) return;
+      card.scrollIntoView({
+        block: "center",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+      });
+    }, 120);
+  }
+
+  function setupPrayerAlarms() {
+    if (!hasPrayerAlarmsPage) return;
+    $("#prayerSoundEnabled").checked = state.prayerAlerts.soundEnabled;
+    $("#prayerSnoozeMinutes").value = String(state.prayerAlerts.snoozeMinutes);
+    renderPrayerAlarmSettings();
+    focusLinkedPrayerSetting();
+    renderCustomPrayerAlarms();
+    refreshSoundSelects();
+    fillCustomAlarmForm();
+    loadAdhanLibrary();
+
+    $("#prayerSoundEnabled").addEventListener("change", (event) => {
+      state.prayerAlerts.soundEnabled = event.target.checked;
+      save();
+      if (!event.target.checked) {
+        clearInterval(alarmRepeatTimer);
+        alarmRepeatTimer = null;
+        stopAlarmAudioSource();
+        if (activeAlarm)
+          $("#prayerAlarmRingingStatus").textContent =
+            "Sound alerts are off. Dismiss or snooze this alarm.";
+      } else if (activeAlarm) {
+        playActiveAlarmSound();
+        startAlarmRepeatTimer(activeAlarm);
+      }
+    });
+    $("#prayerSnoozeMinutes").addEventListener("change", (event) => {
+      state.prayerAlerts.snoozeMinutes = Number(event.target.value);
+      save();
+      renderRingingAlarm();
+    });
+
+    const prayerSettings = $("#prayerIndividualSettings");
+    prayerSettings.addEventListener("change", (event) => {
+      const control = event.target.closest("[data-prayer-field]");
+      if (control) updateAlarmSetting(control);
+    });
+    prayerSettings.addEventListener("click", (event) => {
+      const preview = event.target.closest("[data-preview-sound]");
+      if (preview) previewAlarmControl(preview);
+    });
+    $("#prayerAlarmList").addEventListener("change", (event) => {
+      const control = event.target.closest("[data-alarm-field]");
+      if (control) updateAlarmSetting(control);
+    });
+    $("#prayerAlarmList").addEventListener("click", (event) => {
+      const preview = event.target.closest("[data-preview-sound]");
+      if (preview) {
+        previewAlarmControl(preview);
+        return;
+      }
+      const remove = event.target.closest("[data-remove-alarm]");
+      if (remove) {
+        state.prayerAlerts.alarms = state.prayerAlerts.alarms.filter(
+          (alarm) => alarm.id !== remove.dataset.removeAlarm,
+        );
+        save();
+        renderCustomPrayerAlarms();
+        fillCustomAlarmForm();
+        toast("Custom prayer alarm removed.");
+      }
+    });
+    $("#prayerAdhanLibrary").addEventListener("click", (event) => {
+      const remove = event.target.closest("[data-remove-adhan]");
+      if (remove) removeAdhanRecording(remove.dataset.removeAdhan);
+    });
+    $("#prayerAdhanFile").addEventListener("change", (event) => {
+      importAdhanRecording(event.target.files[0]);
+      event.target.value = "";
+    });
+
+    $("#prayerAlarmPrayer").addEventListener("change", fillCustomAlarmForm);
+    $("#prayerAlarmVolume").addEventListener("input", (event) => {
+      $("#prayerAlarmVolumeOutput").textContent = `${event.target.value}%`;
+    });
+    $("#testPrayerAlarmSound").addEventListener("click", () => {
+      previewAlarmSound(
+        $("#prayerAlarmSound").value,
+        Number($("#prayerAlarmVolume").value),
+        $("#testPrayerAlarmSound"),
+      );
+    });
+    $("#prayerAlarmForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const prayer = $("#prayerAlarmPrayer").value;
+      const time = $("#prayerAlarmTime").value;
+      if (!PRAYERS.includes(prayer) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+        toast("Choose a prayer and a valid alarm time.");
+        return;
+      }
+      try {
+        await prepareAlarmAudio();
+      } catch (error) {
+        console.error("Could not enable prayer alarm sound:", error);
+        $("#prayerSoundStatus").textContent =
+          "Tap Preview to allow alarm playback on this device.";
+      }
+
+      const existing = state.prayerAlerts.alarms.find(
+        (alarm) => alarm.prayer === prayer,
+      );
+      const config = normalizeAlarmSettings(
+        {
+          sound: $("#prayerAlarmSound").value,
+          volume: $("#prayerAlarmVolume").value,
+          repeatEverySeconds: $("#prayerAlarmRepeat").value,
+          durationSeconds: $("#prayerAlarmDuration").value,
+          repeatUntilDismissed: $("#prayerAlarmRepeatUntilDismissed").checked,
+          enabled: true,
+        },
+        "audio-soft-adhan",
+      );
+      if (existing) {
+        Object.assign(existing, config, { time });
+      } else {
+        state.prayerAlerts.alarms.push({
+          id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          prayer,
+          time,
+          ...config,
+        });
+      }
+      save();
+      renderCustomPrayerAlarms();
+      fillCustomAlarmForm();
+      toast(`${prayer} custom alarm saved.`);
+    });
+
+    $("#snoozePrayerAlarm").addEventListener("click", snoozeActiveAlarm);
+    $("#stopPrayerAlarm").addEventListener("click", stopActiveAlarmSound);
+    $("#dismissPrayerAlarm").addEventListener("click", dismissActiveAlarm);
   }
 
   function tickPrayerSystem() {
@@ -426,6 +1487,24 @@ function initializeMuslimDailyFeatures() {
         announcedPrayerTimes.add(alertKey);
         announcePrayer(name, timeZone);
       });
+
+      if (hasPrayerAlarmsPage) {
+        state.prayerAlerts.alarms.forEach((alarm) => {
+          if (!alarm.enabled) return;
+          const target = zonedTimeToDate(prayerDateKey, alarm.time, timeZone);
+          if (
+            !target ||
+            target.getTime() <= lastPrayerTickAt ||
+            target.getTime() > now ||
+            now - target.getTime() > 120000
+          ) return;
+
+          const alarmKey = `${prayerDateKey}:${alarm.id}:${alarm.time}`;
+          if (announcedCustomAlarms.has(alarmKey)) return;
+          announcedCustomAlarms.add(alarmKey);
+          announceCustomPrayerAlarm(alarm, prayerDateKey);
+        });
+      }
     }
 
     lastPrayerTickAt = now;
@@ -433,18 +1512,71 @@ function initializeMuslimDailyFeatures() {
 
   function renderPrayerTimes(data) {
     const host = $("#prayerTimesGrid");
-    clear(host);
     const timeZone = data.meta?.timezone;
+    if (!host) {
+      updateNextPrayer(data.timings, timeZone);
+      return;
+    }
+    clear(host);
     const names = [...PRAYERS, "Sunrise"];
+    const icons = {
+      Fajr: "◔",
+      Dhuhr: "☼",
+      Asr: "◒",
+      Maghrib: "◑",
+      Isha: "☾",
+      Sunrise: "↗",
+    };
 
     names.forEach((name) => {
       const card = document.createElement("div");
       card.className = "time-item";
       card.dataset.prayerTime = name;
-      card.append(
+      const icon = textNode("span", icons[name], "time-item-icon");
+      icon.setAttribute("aria-hidden", "true");
+      const details = document.createElement("span");
+      details.className = "time-item-details";
+      details.append(
         textNode("small", name),
         textNode("strong", cleanTime(data.timings[name]) || "—"),
       );
+      card.append(icon, details);
+
+      if (name !== "Sunrise") {
+        const alarmLink = document.createElement("a");
+        alarmLink.href = `/prayer-alarms?prayer=${encodeURIComponent(name)}`;
+        alarmLink.className = "time-item-alarm";
+        alarmLink.setAttribute("aria-label", `Manage ${name} alarm`);
+        alarmLink.title = `Manage ${name} alarm`;
+        const bell = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        bell.setAttribute("viewBox", "0 0 24 24");
+        bell.setAttribute("fill", "none");
+        bell.setAttribute("stroke", "currentColor");
+        bell.setAttribute("stroke-width", "1.7");
+        bell.setAttribute("stroke-linecap", "round");
+        bell.setAttribute("stroke-linejoin", "round");
+        bell.setAttribute("aria-hidden", "true");
+        const bellPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        bellPath.setAttribute("d", "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4");
+        bell.appendChild(bellPath);
+        alarmLink.appendChild(bell);
+        alarmLink.addEventListener("click", (event) => {
+          if (
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          ) return;
+          event.preventDefault();
+          window.dispatchEvent(
+            new CustomEvent("roohi:navigate", {
+              detail: alarmLink.getAttribute("href"),
+            }),
+          );
+        });
+        card.appendChild(alarmLink);
+      }
       host.appendChild(card);
     });
 
@@ -455,10 +1587,12 @@ function initializeMuslimDailyFeatures() {
     const requestId = ++prayerRequestId;
     const dateKey = requestedDateKey || dateKeyAtZone(prayerData?.meta?.timezone);
     const status = $("#prayerStatus");
-    status.textContent = "Loading…";
+    const alarmStatus = $("#alarmPrayerDataStatus");
+    if (status) status.textContent = "Loading…";
+    if (alarmStatus) alarmStatus.textContent = "Loading…";
     try {
       const result = await api(buildPrayerUrl(dateKey));
-      if (!$("#prayer") || requestId !== prayerRequestId) return;
+      if (!isActive || !hasPrayerSchedule || requestId !== prayerRequestId) return;
       const responseTimeZone = result.data.meta?.timezone;
       const dateAtLocation = dateKeyAtZone(responseTimeZone);
       if (dateAtLocation !== dateKey) {
@@ -471,6 +1605,7 @@ function initializeMuslimDailyFeatures() {
       lastPrayerTickAt = Date.now();
       renderPrayerTimes(prayerData);
       renderPrayerClock(responseTimeZone);
+      updateGregorianDate();
       updatePrayerNotificationButton();
       tickPrayerSystem();
 
@@ -479,30 +1614,45 @@ function initializeMuslimDailyFeatures() {
 
       const locationLabel = locationData
         ? "Your current device location"
-        : `${$("#cityInput").value.trim()}, ${$("#countryInput").value.trim()}`;
-      $("#prayerLocationLabel").textContent =
+        : `${state.prayerPreferences.city}, ${state.prayerPreferences.country}`;
+      const locationText =
         `${locationLabel} · ${prayerData.meta?.timezone || "time zone unavailable"}`;
-      status.textContent = "Updated";
+      const prayerLocation = $("#prayerLocationLabel");
+      const alarmLocation = $("#alarmPrayerLocationLabel");
+      if (prayerLocation) prayerLocation.textContent = locationText;
+      if (alarmLocation) alarmLocation.textContent = locationText;
+      if (status) status.textContent = "Updated";
+      if (alarmStatus) alarmStatus.textContent = "Updated";
 
-      if (prayerData.date?.hijri && $("#hijriDate")) {
+      if (prayerData.date?.hijri) {
         const h = prayerData.date.hijri;
-        $("#hijriDate").textContent = `${h.day} ${h.month.en} ${h.year} AH`;
+        const hijriText = `${h.day} ${h.month.en} ${h.year} AH`;
+        const prayerHijriDate = $("#prayerHijriDate");
+        if (prayerHijriDate) prayerHijriDate.textContent = hijriText;
+        const homeHijriDate = $("#hijriDate");
+        if (homeHijriDate) homeHijriDate.textContent = hijriText;
       }
     } catch (error) {
-      if (!$("#prayer") || requestId !== prayerRequestId) return;
-      status.textContent = "Could not load";
-      $("#prayerTimesGrid").replaceChildren(
+      if (!isActive || !hasPrayerSchedule || requestId !== prayerRequestId) return;
+      if (status) status.textContent = "Could not load";
+      if (alarmStatus) alarmStatus.textContent = "Could not load";
+      $("#prayerTimesGrid")?.replaceChildren(
         textNode(
           "div",
           `${error.message} Please check the location and try again.`,
           "empty-state",
         ),
       );
-      $("#nextPrayerLabel").textContent = "Next prayer: —";
-      $("#nextPrayerCountdown").textContent = "--:--:--";
-      $("#livePrayerClock").textContent = "--:--:--";
-      $("#livePrayerClockZone").textContent = "Prayer timezone unavailable";
-      $("#prayerAlertStatus").textContent = "Load prayer times to enable alerts";
+      const nextLabel = $("#nextPrayerLabel");
+      const nextCountdown = $("#nextPrayerCountdown");
+      const clock = $("#livePrayerClock");
+      const clockZone = $("#livePrayerClockZone");
+      const alertStatus = $("#prayerAlertStatus");
+      if (nextLabel) nextLabel.textContent = "Next prayer: —";
+      if (nextCountdown) nextCountdown.textContent = "--:--:--";
+      if (clock) clock.textContent = "--:--:--";
+      if (clockZone) clockZone.textContent = "Prayer timezone unavailable";
+      if (alertStatus) alertStatus.textContent = "Load prayer times to enable alerts";
       toast(error.message || "Prayer times could not be loaded.");
     }
   }
@@ -534,15 +1684,34 @@ function initializeMuslimDailyFeatures() {
     }
   }
 
+  function savePrayerPreferencesFromControls() {
+    state.prayerPreferences.city = $("#cityInput").value.trim();
+    state.prayerPreferences.country = $("#countryInput").value.trim();
+    state.prayerPreferences.method = $("#methodSelect").value;
+    state.prayerPreferences.school = $("#schoolSelect").value;
+    save();
+  }
+
   if (hasPrayerPage) {
+    $("#cityInput").value = state.prayerPreferences.city;
+    $("#countryInput").value = state.prayerPreferences.country;
+    $("#methodSelect").value = state.prayerPreferences.method;
+    $("#schoolSelect").value = state.prayerPreferences.school;
+  }
+
+  if (hasPrayerAlarmsPage) setupPrayerAlarms();
+
+  if (hasPrayerSchedule) {
     visibilityHandler = () => {
       if (!document.hidden) {
-        updatePrayerNotificationButton();
+        if (hasPrayerPage) updatePrayerNotificationButton();
         tickPrayerSystem();
       }
     };
     document.addEventListener("visibilitychange", visibilityHandler);
+  }
 
+  if (hasPrayerPage) {
     $("#enablePrayerNotifications").addEventListener("click", async () => {
       if (typeof Notification === "undefined") {
         updatePrayerNotificationButton();
@@ -567,6 +1736,8 @@ function initializeMuslimDailyFeatures() {
 
     $("#searchCityBtn").addEventListener("click", () => {
       locationData = null;
+      sharedPrayerCoordinates = null;
+      savePrayerPreferencesFromControls();
       loadPrayerTimes();
     });
 
@@ -574,6 +1745,8 @@ function initializeMuslimDailyFeatures() {
       $(`#${id}`).addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
           locationData = null;
+          sharedPrayerCoordinates = null;
+          savePrayerPreferencesFromControls();
           loadPrayerTimes();
         }
       });
@@ -583,15 +1756,21 @@ function initializeMuslimDailyFeatures() {
       $("#prayerStatus").textContent = "Finding location…";
       try {
         locationData = await getPosition();
+        if (!isActive) return;
+        sharedPrayerCoordinates = locationData;
         await loadPrayerTimes();
       } catch (error) {
+        if (!isActive) return;
         $("#prayerStatus").textContent = "Location unavailable";
         toast(error.message);
       }
     });
 
     ["methodSelect", "schoolSelect"].forEach((id) => {
-      $(`#${id}`).addEventListener("change", () => loadPrayerTimes());
+      $(`#${id}`).addEventListener("change", () => {
+        savePrayerPreferencesFromControls();
+        loadPrayerTimes();
+      });
     });
   }
 
@@ -2062,12 +3241,12 @@ function initializeMuslimDailyFeatures() {
     clear(host);
     duas.forEach((dua) => {
       const card = document.createElement("article");
-      card.className = "dua-card";
+      card.className = "dua-card daily-dua-card";
       card.append(
         textNode("div", dua.arabic, "arabic-text"),
-        textNode("p", dua.transliteration),
-        textNode("p", dua.meaning),
-        textNode("small", dua.source),
+        textNode("p", dua.transliteration, "dua-transliteration"),
+        textNode("p", dua.meaning, "dua-translation"),
+        textNode("small", dua.source, "dua-reference"),
       );
       const saveButton = textNode(
         "button",
@@ -2096,7 +3275,10 @@ function initializeMuslimDailyFeatures() {
           `${dua.arabic}\n${dua.transliteration}\n${dua.meaning}\n${dua.source}`,
         ),
       );
-      card.append(saveButton, copyButton);
+      const actions = document.createElement("div");
+      actions.className = "dua-actions";
+      actions.append(saveButton, copyButton);
+      card.append(actions);
       host.appendChild(card);
     });
   }
@@ -2778,7 +3960,7 @@ function initializeMuslimDailyFeatures() {
 
   updateGregorianDate();
   if (isHomePage) loadHijriToday();
-  if (hasPrayerPage) loadPrayerTimes();
+  if (hasPrayerSchedule) loadPrayerTimes();
 
   if (isHomePage) {
     visibilityHandler = () => {
@@ -2873,9 +4055,16 @@ function initializeMuslimDailyFeatures() {
   } else {
     setupFooterContacts();
   }
+
   return () => {
+    isActive = false;
+    prayerRequestId += 1;
     if (countdownTimer) clearInterval(countdownTimer);
     if (toastTimer) clearTimeout(toastTimer);
+    stopAlarmPlayback();
+    clearTimeout(alarmSnoozeTimer);
+    pendingAlarms = [];
+    activeAlarm = null;
     if (visibilityHandler) {
       document.removeEventListener("visibilitychange", visibilityHandler);
     }
@@ -2884,6 +4073,15 @@ function initializeMuslimDailyFeatures() {
       surahRequestId += 1;
       stopQuranAudio();
       quranPlayer = null;
+    }
+    if (alarmAudioContext && alarmAudioContext.state !== "closed") {
+      alarmAudioContext.close().catch((error) => {
+        console.warn("Could not close prayer alarm audio:", error);
+      });
+    }
+    if (prayerAlarmDatabase) {
+      prayerAlarmDatabase.close();
+      prayerAlarmDatabase = null;
     }
   };
 }

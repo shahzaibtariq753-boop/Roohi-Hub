@@ -1,0 +1,1910 @@
+.about-route .about-page {
+  position: relative;
+}
+
+.about-route .about-page .about-intro {
+  margin-bottom: 20px;
+}
+
+.about-route .about-page .about-intro .section-heading {
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.about-route .about-page .about-intro .section-heading h2 {
+  max-width: 640px;
+  color: #f0f3e7;
+  font-size: clamp(30px, 6vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -1px;
+}
+
+.about-route .about-page .about-intro .section-subtitle {
+  max-width: 680px;
+  color: #b7cbbd;
+  line-height: 1.75;
+}
+
+.about-route .about-page .about-description {
+  position: relative;
+  margin-top: 20px;
+  padding: clamp(20px, 4vw, 32px);
+  overflow: hidden;
+  border: 1px solid rgba(146, 207, 165, 0.21);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(217, 183, 111, 0.1), transparent 43%),
+    radial-gradient(ellipse at 0 100%, rgba(80, 204, 139, 0.1), transparent 46%),
+    linear-gradient(145deg, rgba(9, 54, 39, 0.82), rgba(4, 33, 27, 0.84));
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.19), inset 0 1px rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+
+.about-route .about-page .about-description::before {
+  inset-block: 22px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, #d9b76f, #63dd9f);
+}
+
+.about-route .about-page .about-description-copy {
+  color: #d7e8d8;
+  font-size: clamp(14px, 1.3vw, 16px);
+  line-height: 1.9;
+  letter-spacing: 0;
+}
+
+.about-route .about-page #about .quote-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(146, 207, 165, 0.2);
+  border-radius: 25px;
+  background:
+    radial-gradient(ellipse at 85% 0, rgba(217, 183, 111, 0.13), transparent 42%),
+    radial-gradient(ellipse at 5% 100%, rgba(80, 204, 139, 0.1), transparent 44%),
+    linear-gradient(145deg, rgba(8, 50, 37, 0.9), rgba(4, 31, 26, 0.94));
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.2), inset 0 1px rgba(255, 255, 255, 0.07);
+}
+
+.about-route .about-page #about .quote-panel p {
+  color: #f0f1df;
+}
+
+.about-route .footer-expanded {
+  margin-top: 22px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.about-route .developer-profile-layout {
+  position: relative;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 12px;
+  padding: 13px;
+  overflow: hidden;
+  border: 1px solid rgba(146, 207, 165, 0.22);
+  border-radius: 27px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(217, 183, 111, 0.12), transparent 42%),
+    radial-gradient(ellipse at 0 100%, rgba(80, 204, 139, 0.11), transparent 46%),
+    linear-gradient(145deg, rgba(8, 50, 37, 0.94), rgba(4, 30, 25, 0.96));
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.25), inset 0 1px rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  backdrop-filter: blur(24px) saturate(145%);
+}
+
+.about-route .developer-profile-card,
+.about-route .developer-connect-card {
+  min-width: 0;
+  padding: clamp(17px, 2.5vw, 24px);
+  border: 1px solid rgba(146, 207, 165, 0.15);
+  border-radius: 21px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(217, 183, 111, 0.07), transparent 52%),
+    rgba(255, 255, 255, 0.035);
+}
+
+.about-route .developer-profile-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.about-route .creator-identity {
+  align-items: center;
+  gap: 16px;
+}
+
+.about-route .creator-avatar {
+  flex-basis: 82px;
+  width: 82px;
+  height: 82px;
+  border: 2px solid rgba(217, 183, 111, 0.88);
+  box-shadow: 0 0 0 5px rgba(217, 183, 111, 0.1), 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.about-route .creator-kicker {
+  color: #83e0aa;
+  font-size: 9px;
+  letter-spacing: 1.6px;
+}
+
+.about-route .creator-copy h3,
+.about-route .footer-connect h3 {
+  color: #f1f2e7;
+  font-family: Georgia, serif;
+  letter-spacing: -0.45px;
+}
+
+.about-route .creator-copy h3 {
+  font-size: clamp(21px, 3vw, 26px);
+}
+
+.about-route .creator-copy p,
+.about-route .footer-description {
+  color: #b6cbbb;
+}
+
+.about-route .footer-description {
+  max-width: 390px;
+  margin-top: 18px;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.about-route .footer-connect h3 {
+  margin: 7px 0 16px;
+  font-size: 22px;
+}
+
+.about-route .developer-contact-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.about-route .developer-contact-list .footer-contact-email {
+  grid-column: 1 / -1;
+}
+
+.about-route .developer-contact-option {
+  min-height: 66px;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid rgba(146, 207, 165, 0.17);
+  border-radius: 17px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.022)),
+    rgba(4, 28, 23, 0.28);
+  color: #e4eee2;
+  font-size: 11px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.045);
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.about-route .developer-contact-option:hover {
+  transform: translateY(-2px);
+  border-color: rgba(217, 183, 111, 0.56);
+  background:
+    linear-gradient(145deg, rgba(217, 183, 111, 0.12), rgba(99, 221, 160, 0.08)),
+    rgba(4, 28, 23, 0.35);
+}
+
+.about-route .developer-contact-option:focus-visible {
+  outline: 2px solid #d9b76f;
+  outline-offset: 3px;
+}
+
+.about-route .developer-contact-option .footer-contact-icon {
+  flex-basis: 34px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(217, 183, 111, 0.22);
+  border-radius: 12px;
+  background: rgba(217, 183, 111, 0.09);
+  color: #e2c77f;
+}
+
+.about-route .developer-contact-option .footer-contact-copy {
+  overflow: hidden;
+}
+
+.about-route .developer-contact-option .footer-contact-copy strong {
+  color: #f1f2e7;
+  font-size: 11px;
+}
+
+.about-route .developer-contact-option .footer-contact-copy small {
+  color: #b6cbbb;
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+
+.about-route .developer-contact-option .footer-link-arrow {
+  flex: 0 0 auto;
+  color: #83e0aa;
+}
+
+.about-route .developer-footer-bottom {
+  margin-top: 5px;
+  padding: 15px 7px 2px;
+  border-top: 1px solid rgba(146, 207, 165, 0.15);
+  color: #a9bfaf;
+  line-height: 1.65;
+}
+
+.about-route .developer-footer-bottom b {
+  color: #e0c47e;
+}
+
+.about-route .developer-footer-bottom a {
+  color: #83e0aa;
+}
+
+body.light .about-route .about-page .about-intro .section-heading h2,
+body.light .about-route .creator-copy h3,
+body.light .about-route .footer-connect h3 {
+  color: #183b2b;
+}
+
+body.light .about-route .about-page .about-intro .section-subtitle,
+body.light .about-route .about-page .about-description-copy,
+body.light .about-route .creator-copy p,
+body.light .about-route .footer-description {
+  color: #526e5a;
+}
+
+body.light .about-route .about-page .about-description {
+  border-color: rgba(48, 113, 69, 0.17);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(217, 183, 111, 0.12), transparent 43%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(235, 246, 235, 0.88));
+}
+
+body.light .about-route .about-page #about .quote-panel,
+body.light .about-route .developer-profile-layout {
+  border-color: rgba(48, 113, 69, 0.16);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(217, 183, 111, 0.12), transparent 42%),
+    linear-gradient(145deg, rgba(247, 251, 244, 0.97), rgba(229, 242, 231, 0.95));
+}
+
+body.light .about-route .about-page #about .quote-panel p {
+  color: #214833;
+}
+
+body.light .about-route .developer-profile-card,
+body.light .about-route .developer-connect-card {
+  border-color: rgba(48, 113, 69, 0.13);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+body.light .about-route .developer-contact-option {
+  border-color: rgba(48, 113, 69, 0.16);
+  background: rgba(255, 255, 255, 0.7);
+  color: #234634;
+}
+
+body.light .about-route .developer-contact-option .footer-contact-copy strong {
+  color: #183b2b;
+}
+
+body.light .about-route .developer-contact-option .footer-contact-copy small,
+body.light .about-route .developer-footer-bottom {
+  color: #526e5a;
+}
+
+body.light .about-route .developer-footer-bottom {
+  border-top-color: rgba(48, 113, 69, 0.15);
+}
+
+.duas-azkar-page #azkar .section-heading h2 {
+  color: #f0f3e7;
+}
+
+.duas-azkar-page #azkar .section-subtitle {
+  color: #b7cbbd;
+}
+
+.duas-azkar-page #azkar .azkar-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.duas-azkar-page #azkar .dua-panel {
+  border-color: rgba(146, 207, 165, 0.19);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(217, 183, 111, 0.08), transparent 45%),
+    linear-gradient(145deg, rgba(8, 50, 37, 0.82), rgba(4, 31, 26, 0.84));
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.18), inset 0 1px rgba(255, 255, 255, 0.07);
+}
+
+.duas-azkar-page #azkar .dua-panel .panel-heading {
+  margin-bottom: 15px;
+}
+
+.duas-azkar-page #azkar .dua-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.duas-azkar-page #azkar .daily-dua-card {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: clamp(15px, 3vw, 22px);
+  overflow: hidden;
+  border: 1px solid rgba(146, 207, 165, 0.2);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(217, 183, 111, 0.09), transparent 48%),
+    radial-gradient(ellipse at 0 100%, rgba(80, 204, 139, 0.075), transparent 45%),
+    linear-gradient(145deg, rgba(9, 48, 37, 0.78), rgba(5, 33, 28, 0.84));
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2), inset 0 1px rgba(255, 255, 255, 0.06);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.duas-azkar-page #azkar .daily-dua-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(217, 183, 111, 0.38);
+  box-shadow: 0 20px 42px rgba(0, 0, 0, 0.24), inset 0 1px rgba(255, 255, 255, 0.075);
+}
+
+.duas-azkar-page #azkar .daily-dua-card .arabic-text {
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 14px 12px 18px;
+  border: 1px solid rgba(217, 183, 111, 0.13);
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(217, 183, 111, 0.09), transparent 64%),
+    rgba(255, 255, 255, 0.025);
+  color: #f4edda;
+  font-family: "Amiri", serif;
+  font-size: clamp(25px, 3.1vw, 34px);
+  font-weight: 700;
+  line-height: 1.9;
+  text-align: center;
+  direction: rtl;
+  unicode-bidi: plaintext;
+  overflow-wrap: anywhere;
+}
+
+.duas-azkar-page #azkar .daily-dua-card .dua-transliteration {
+  margin: 0 0 8px;
+  color: #91dbb2;
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.duas-azkar-page #azkar .daily-dua-card .dua-translation {
+  margin: 0;
+  color: #d2e1d3;
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.duas-azkar-page #azkar .daily-dua-card .dua-reference {
+  width: fit-content;
+  margin: 14px 0 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(217, 183, 111, 0.17);
+  border-radius: 999px;
+  background: rgba(217, 183, 111, 0.07);
+  color: #e0c47e;
+  font-size: 10px;
+  letter-spacing: 0.25px;
+}
+
+.duas-azkar-page #azkar .daily-dua-card .dua-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(146, 207, 165, 0.13);
+}
+
+.duas-azkar-page #azkar .daily-dua-card .dua-actions .bookmark-button {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(99, 221, 160, 0.24);
+  border-radius: 14px;
+  background: rgba(99, 221, 160, 0.075);
+  color: #c4edd1;
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.duas-azkar-page #azkar .daily-dua-card .dua-actions .bookmark-button:hover {
+  transform: translateY(-1px);
+  border-color: rgba(217, 183, 111, 0.45);
+  background: rgba(99, 221, 160, 0.13);
+}
+
+.duas-azkar-page #azkar .daily-dua-card .dua-actions .bookmark-button:active {
+  transform: scale(0.98);
+}
+
+.duas-azkar-page #azkar .daily-dua-card .dua-actions .bookmark-button:focus-visible {
+  outline: 2px solid #d9b76f;
+  outline-offset: 3px;
+}
+
+body.light .duas-azkar-page #azkar .section-heading h2 {
+  color: #183b2b;
+}
+
+body.light .duas-azkar-page #azkar .section-subtitle {
+  color: #526e5a;
+}
+
+body.light .duas-azkar-page #azkar .dua-panel {
+  border-color: rgba(48, 113, 69, 0.15);
+  background: linear-gradient(145deg, rgba(247, 251, 244, 0.94), rgba(232, 244, 233, 0.9));
+}
+
+body.light .duas-azkar-page #azkar .daily-dua-card {
+  border-color: rgba(48, 113, 69, 0.16);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(217, 183, 111, 0.12), transparent 48%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(238, 247, 238, 0.88));
+  box-shadow: 0 14px 32px rgba(31, 77, 47, 0.075), inset 0 1px rgba(255, 255, 255, 0.9);
+}
+
+body.light .duas-azkar-page #azkar .daily-dua-card .arabic-text {
+  border-color: rgba(48, 113, 69, 0.13);
+  background: rgba(255, 255, 255, 0.45);
+  color: #203d2c;
+}
+
+body.light .duas-azkar-page #azkar .daily-dua-card .dua-transliteration {
+  color: #347b53;
+}
+
+body.light .duas-azkar-page #azkar .daily-dua-card .dua-translation {
+  color: #405b48;
+}
+
+body.light .duas-azkar-page #azkar .daily-dua-card .dua-reference {
+  border-color: rgba(141, 111, 43, 0.2);
+  background: rgba(217, 183, 111, 0.11);
+  color: #765d2b;
+}
+
+body.light .duas-azkar-page #azkar .daily-dua-card .dua-actions {
+  border-top-color: rgba(48, 113, 69, 0.13);
+}
+
+body.light .duas-azkar-page #azkar .daily-dua-card .dua-actions .bookmark-button {
+  border-color: rgba(48, 113, 69, 0.2);
+  background: rgba(64, 154, 91, 0.08);
+  color: #285d3b;
+}
+
+@media (max-width: 680px) {
+  .about-route .developer-profile-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+    border-radius: 23px;
+  }
+
+  .about-route .developer-profile-card,
+  .about-route .developer-connect-card {
+    padding: 17px;
+    border-radius: 18px;
+  }
+
+  .about-route .developer-contact-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .about-route .developer-contact-option {
+    min-height: 58px;
+    padding: 9px 11px;
+  }
+
+  .duas-azkar-page #azkar .daily-dua-card {
+    padding: 15px;
+    border-radius: 19px;
+  }
+
+  .duas-azkar-page #azkar .daily-dua-card .arabic-text {
+    padding: 12px 9px 15px;
+    font-size: clamp(24px, 7vw, 30px);
+    line-height: 1.85;
+  }
+
+  .duas-azkar-page #azkar .daily-dua-card .dua-translation {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 390px) {
+  .about-route .creator-avatar {
+    flex-basis: 66px;
+    width: 66px;
+    height: 66px;
+  }
+
+  .about-route .creator-copy h3,
+  .about-route .footer-connect h3 {
+    font-size: 20px;
+  }
+
+  .duas-azkar-page #azkar .daily-dua-card .arabic-text {
+    padding-inline: 6px;
+    font-size: 24px;
+  }
+
+  .duas-azkar-page #azkar .daily-dua-card .dua-actions {
+    gap: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-route .developer-contact-option,
+  .duas-azkar-page #azkar .daily-dua-card,
+  .duas-azkar-page #azkar .daily-dua-card .bookmark-button {
+    transition: none;
+  }
+}
+
+.about-route .about-page .about-intro .section-heading h2,
+.duas-azkar-page #azkar .section-heading h2,
+.qibla-page #qibla .section-heading h2,
+.tasbeeh-page #tasbeeh .section-heading h2 {
+  color: #f5f6e9;
+}
+
+.about-route .about-page .about-intro .section-subtitle,
+.duas-azkar-page #azkar .section-subtitle,
+.qibla-page #qibla .section-subtitle,
+.tasbeeh-page #tasbeeh .section-subtitle {
+  color: #d3d9ec;
+}
+
+.about-route .about-page .about-description {
+  border-color: rgba(167, 174, 231, 0.2);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.18), transparent 44%),
+    radial-gradient(ellipse at 0 100%, rgba(99, 230, 197, 0.1), transparent 44%),
+    linear-gradient(145deg, rgba(17, 21, 48, 0.9), rgba(11, 27, 43, 0.91));
+}
+
+.about-route .about-page .about-description::before {
+  background: linear-gradient(180deg, #e2c47d, #63e6c5);
+}
+
+.about-route .about-page .about-description-copy {
+  color: #d6dbef;
+}
+
+.about-route .about-page #about .quote-panel {
+  border-color: rgba(167, 174, 231, 0.2);
+  background:
+    radial-gradient(ellipse at 80% 10%, rgba(111, 115, 204, 0.2), transparent 43%),
+    linear-gradient(145deg, rgba(18, 22, 51, 0.92), rgba(8, 28, 44, 0.94));
+}
+
+.about-route .about-page #about .quote-panel p {
+  color: #f0f3ff;
+}
+
+.about-route .developer-profile-layout {
+  border-color: rgba(167, 174, 231, 0.2);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.19), transparent 43%),
+    radial-gradient(ellipse at 0 100%, rgba(99, 230, 197, 0.1), transparent 45%),
+    linear-gradient(145deg, rgba(12, 16, 39, 0.96), rgba(11, 29, 45, 0.96));
+}
+
+.about-route .developer-profile-card,
+.about-route .developer-connect-card {
+  border-color: rgba(167, 174, 231, 0.15);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(99, 230, 197, 0.07), transparent 54%),
+    rgba(255, 255, 255, 0.035);
+}
+
+.about-route .creator-avatar {
+  border-color: rgba(99, 230, 197, 0.8);
+  box-shadow: 0 0 0 5px rgba(99, 230, 197, 0.09), 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.about-route .creator-kicker {
+  color: #a8eddf;
+}
+
+.about-route .creator-copy h3,
+.about-route .footer-connect h3 {
+  color: #f2f3ff;
+}
+
+.about-route .creator-copy p,
+.about-route .footer-description {
+  color: #b7c1d9;
+}
+
+.about-route .developer-contact-option {
+  border-color: rgba(167, 174, 231, 0.18);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.025)),
+    rgba(10, 15, 34, 0.42);
+  color: #e6e9f8;
+}
+
+.about-route .developer-contact-option:hover {
+  border-color: rgba(99, 230, 197, 0.46);
+  background: linear-gradient(145deg, rgba(99, 230, 197, 0.12), rgba(111, 115, 204, 0.1));
+}
+
+.about-route .developer-contact-option .footer-contact-icon {
+  border-color: rgba(99, 230, 197, 0.22);
+  background: rgba(99, 230, 197, 0.1);
+  color: #a8eddf;
+}
+
+.about-route .developer-contact-option .footer-contact-copy strong {
+  color: #f2f3ff;
+}
+
+.about-route .developer-contact-option .footer-contact-copy small,
+.about-route .developer-footer-bottom {
+  color: #b7c1d9;
+}
+
+.about-route .developer-contact-option .footer-link-arrow,
+.about-route .developer-footer-bottom a {
+  color: #a8eddf;
+}
+
+.about-route .developer-footer-bottom {
+  border-top-color: rgba(167, 174, 231, 0.15);
+}
+
+.about-route .developer-footer-bottom b {
+  color: #e2c47d;
+}
+
+.duas-azkar-page #azkar .dua-panel {
+  border-color: rgba(167, 174, 231, 0.2);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.18), transparent 46%),
+    linear-gradient(145deg, rgba(16, 20, 48, 0.88), rgba(8, 28, 44, 0.91));
+}
+
+.duas-azkar-page #azkar .daily-dua-card {
+  border-color: rgba(167, 174, 231, 0.19);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.16), transparent 48%),
+    radial-gradient(ellipse at 0 100%, rgba(99, 230, 197, 0.075), transparent 46%),
+    linear-gradient(145deg, rgba(21, 25, 55, 0.88), rgba(10, 27, 44, 0.91));
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.22), inset 0 1px rgba(255, 255, 255, 0.07);
+}
+
+.duas-azkar-page #azkar .daily-dua-card:hover {
+  border-color: rgba(99, 230, 197, 0.36);
+}
+
+.duas-azkar-page #azkar .daily-dua-card .arabic-text {
+  border-color: rgba(167, 174, 231, 0.16);
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(99, 230, 197, 0.085), transparent 66%),
+    rgba(10, 15, 34, 0.38);
+  color: #f5f0df;
+}
+
+.duas-azkar-page #azkar .daily-dua-card .dua-transliteration {
+  color: #a8eddf;
+}
+
+.duas-azkar-page #azkar .daily-dua-card .dua-translation {
+  color: #d6dbef;
+}
+
+.duas-azkar-page #azkar .daily-dua-card .dua-reference {
+  border-color: rgba(226, 196, 125, 0.2);
+  background: rgba(226, 196, 125, 0.075);
+  color: #e2c47d;
+}
+
+.duas-azkar-page #azkar .daily-dua-card .dua-actions {
+  border-top-color: rgba(167, 174, 231, 0.15);
+}
+
+.duas-azkar-page #azkar .daily-dua-card .dua-actions .bookmark-button {
+  border-color: rgba(99, 230, 197, 0.24);
+  background: rgba(99, 230, 197, 0.075);
+  color: #d1f2e8;
+}
+
+.duas-azkar-page #azkar .daily-dua-card .dua-actions .bookmark-button:hover {
+  border-color: rgba(99, 230, 197, 0.48);
+  background: rgba(99, 230, 197, 0.14);
+}
+
+.qibla-page #qibla {
+  --qn-gold: #e2c47d;
+  --qn-green: #63e6c5;
+  --qn-dark: #0c1027;
+  --qn-panel: rgba(14, 18, 43, 0.94);
+  --qn-border: rgba(167, 174, 231, 0.2);
+}
+
+.qibla-page #qibla .qn-panel {
+  border-color: rgba(167, 174, 231, 0.2);
+  background:
+    radial-gradient(ellipse at 84% 8%, rgba(111, 115, 204, 0.2), transparent 42%),
+    radial-gradient(ellipse at 10% 100%, rgba(99, 230, 197, 0.09), transparent 45%),
+    linear-gradient(145deg, rgba(12, 16, 39, 0.96), rgba(10, 29, 45, 0.96));
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.24), inset 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.qibla-page #qibla .qn-compass-panel {
+  border-color: rgba(167, 174, 231, 0.17);
+  background:
+    radial-gradient(circle at center, rgba(111, 115, 204, 0.16), transparent 69%),
+    rgba(10, 15, 34, 0.36);
+}
+
+.qibla-page #qibla .qn-compass-orbit {
+  border-color: rgba(226, 196, 125, 0.17);
+}
+
+.qibla-page #qibla .qn-dial {
+  border-color: rgba(226, 196, 125, 0.58);
+  background:
+    radial-gradient(circle, #252b55 0 43%, #171d42 44% 67%, #0c142e 68% 100%);
+  box-shadow:
+    0 0 0 7px rgba(226, 196, 125, 0.045),
+    0 0 0 9px rgba(167, 174, 231, 0.18),
+    0 20px 45px rgba(0, 0, 0, 0.38),
+    inset 0 0 35px rgba(0, 0, 0, 0.45);
+}
+
+.qibla-page #qibla .qn-rose::before,
+.qibla-page #qibla .qn-inner-ring {
+  border-color: rgba(167, 174, 231, 0.25);
+}
+
+.qibla-page #qibla .qn-direction {
+  color: #d6dbef;
+}
+
+.qibla-page #qibla .qn-direction.n {
+  color: #f5e4ad;
+}
+
+.qibla-page #qibla .qn-hub {
+  border-color: #e2c47d;
+  background: #171d42;
+  color: #e2c47d;
+}
+
+.qibla-page #qibla .qn-location-text strong,
+.qibla-page #qibla .qn-reading-line strong,
+.qibla-page #qibla .qn-reading-line span {
+  color: #f0d99c;
+}
+
+.qibla-page #qibla .qn-location-text small,
+.qibla-page #qibla .qn-instruction p,
+.qibla-page #qibla .qn-reading p,
+.qibla-page #qibla .qn-stat span,
+.qibla-page #qibla .qn-note p,
+.qibla-page #qibla .qn-disclaimer {
+  color: #b7c1d9;
+}
+
+.qibla-page #qibla .qn-stat,
+.qibla-page #qibla .qn-manual {
+  border-color: rgba(167, 174, 231, 0.17);
+  background: rgba(10, 15, 34, 0.46);
+}
+
+.qibla-page #qibla .qn-note {
+  border-left-color: #63e6c5;
+  background: rgba(99, 230, 197, 0.07);
+}
+
+.qibla-page #qibla .qn-field input {
+  border-color: rgba(167, 174, 231, 0.22);
+  background: rgba(10, 15, 34, 0.68);
+}
+
+.qibla-page #qibla .qn-field input:focus {
+  border-color: #63e6c5;
+  box-shadow: 0 0 0 3px rgba(99, 230, 197, 0.1);
+}
+
+.qibla-page #qibla .qn-actions button {
+  border-radius: 14px;
+}
+
+.qibla-page #qibla .qn-actions .primary-button,
+.qibla-page #qibla #qiblaManualForm .primary-button {
+  border-color: rgba(166, 243, 220, 0.42);
+  background: linear-gradient(135deg, #38bfa9, #227c92);
+  color: #f5fff7;
+  box-shadow: 0 10px 24px rgba(30, 128, 150, 0.2), inset 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.qibla-page #qibla .qn-actions .outline-button {
+  border-color: rgba(167, 174, 231, 0.2);
+  background: rgba(10, 15, 34, 0.55);
+  color: #d6dbef;
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-panel {
+  border-color: rgba(167, 174, 231, 0.2);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.2), transparent 44%),
+    radial-gradient(ellipse at 0 100%, rgba(99, 230, 197, 0.09), transparent 42%),
+    linear-gradient(145deg, rgba(12, 16, 39, 0.96), rgba(10, 29, 45, 0.95));
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-panel-heading .heading-icon {
+  border-color: rgba(167, 174, 231, 0.2);
+  background: linear-gradient(145deg, rgba(111, 115, 204, 0.2), rgba(99, 230, 197, 0.07));
+}
+
+.tasbeeh-page #tasbeeh #tasbeehSaveStatus {
+  border-color: rgba(99, 230, 197, 0.2);
+  background: rgba(99, 230, 197, 0.07);
+  color: #c1e8df;
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-main {
+  border-color: rgba(167, 174, 231, 0.18);
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(111, 115, 204, 0.17), transparent 57%),
+    linear-gradient(145deg, rgba(17, 21, 48, 0.76), rgba(8, 26, 42, 0.78));
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-label {
+  color: #e2c47d;
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-select,
+.tasbeeh-page #tasbeeh #customZikrName,
+.tasbeeh-page #tasbeeh #tasbeehCustomTarget {
+  border-color: rgba(167, 174, 231, 0.2);
+  background-color: rgba(10, 15, 34, 0.72);
+  color: #eef0fb;
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-counter-stage {
+  border-color: rgba(167, 174, 231, 0.16);
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(111, 115, 204, 0.2), transparent 58%),
+    linear-gradient(160deg, rgba(24, 28, 59, 0.55), rgba(8, 20, 39, 0.62));
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-ring {
+  background:
+    radial-gradient(circle at 34% 23%, rgba(54, 61, 110, 0.82), rgba(9, 15, 37, 0.98) 72%)
+      padding-box,
+    conic-gradient(
+        from -90deg,
+        #e2c47d var(--tasbeeh-progress),
+        rgba(167, 174, 231, 0.2) var(--tasbeeh-progress)
+      )
+      border-box;
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.28),
+    0 0 28px rgba(99, 230, 197, 0.1),
+    inset 0 0 34px rgba(111, 115, 204, 0.12),
+    inset 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-ring::before {
+  border-color: rgba(226, 196, 125, 0.15);
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-current {
+  color: #f0d99c;
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-ring small,
+.tasbeeh-page #tasbeeh .tasbeeh-goal-text {
+  color: #c0c6dd;
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-progress {
+  background: rgba(167, 174, 231, 0.18);
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-progress span {
+  background: linear-gradient(90deg, #63e6c5, #8b8ce2, #e2c47d);
+  box-shadow: 0 0 14px rgba(99, 230, 197, 0.22);
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-actions .outline-button {
+  border-color: rgba(167, 174, 231, 0.2);
+  background: rgba(10, 15, 34, 0.56);
+  color: #d6dbef;
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-actions .tasbeeh-count-button {
+  border-color: rgba(166, 243, 220, 0.45);
+  background: linear-gradient(135deg, #38bfa9, #227c92);
+  color: #f5fff7;
+  box-shadow: 0 10px 24px rgba(30, 128, 150, 0.24), inset 0 1px rgba(255, 255, 255, 0.24);
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-actions .tasbeeh-count-button:hover {
+  background: linear-gradient(135deg, #4bcbb6, #288da2);
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-settings {
+  border-color: rgba(167, 174, 231, 0.17);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.15), transparent 46%),
+    rgba(10, 15, 34, 0.48);
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-setting-block {
+  border-color: rgba(167, 174, 231, 0.16);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(10, 15, 34, 0.42));
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-tip {
+  border-color: rgba(226, 196, 125, 0.18);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(226, 196, 125, 0.09), transparent 58%),
+    rgba(226, 196, 125, 0.045);
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-tip strong {
+  color: #e2c47d;
+}
+
+.tasbeeh-page #tasbeeh .tasbeeh-tip p {
+  color: #c1c8dd;
+}
+
+body.light .about-route .about-page .about-intro .section-heading h2,
+body.light .duas-azkar-page #azkar .section-heading h2,
+body.light .qibla-page #qibla .section-heading h2,
+body.light .tasbeeh-page #tasbeeh .section-heading h2 {
+  color: #20233a;
+}
+
+body.light .about-route .about-page .about-intro .section-subtitle,
+body.light .duas-azkar-page #azkar .section-subtitle,
+body.light .qibla-page #qibla .section-subtitle,
+body.light .tasbeeh-page #tasbeeh .section-subtitle {
+  color: #68708d;
+}
+
+body.light .about-route .about-page .about-description {
+  border-color: rgba(82, 91, 145, 0.18);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(125, 125, 212, 0.13), transparent 44%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(235, 239, 251, 0.9));
+}
+
+body.light .about-route .about-page .about-description-copy {
+  color: #505976;
+}
+
+body.light .about-route .about-page #about .quote-panel,
+body.light .about-route .developer-profile-layout {
+  border-color: rgba(82, 91, 145, 0.17);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(125, 125, 212, 0.13), transparent 43%),
+    linear-gradient(145deg, rgba(248, 249, 255, 0.96), rgba(232, 237, 250, 0.95));
+}
+
+body.light .about-route .about-page #about .quote-panel p,
+body.light .about-route .creator-copy h3,
+body.light .about-route .footer-connect h3 {
+  color: #20233a;
+}
+
+body.light .about-route .developer-profile-card,
+body.light .about-route .developer-connect-card {
+  border-color: rgba(82, 91, 145, 0.13);
+  background: rgba(255, 255, 255, 0.58);
+}
+
+body.light .about-route .creator-copy p,
+body.light .about-route .footer-description,
+body.light .about-route .developer-contact-option .footer-contact-copy small,
+body.light .about-route .developer-footer-bottom {
+  color: #68708d;
+}
+
+body.light .about-route .developer-contact-option {
+  border-color: rgba(82, 91, 145, 0.15);
+  background: rgba(255, 255, 255, 0.78);
+  color: #333852;
+}
+
+body.light .about-route .developer-contact-option .footer-contact-copy strong {
+  color: #252943;
+}
+
+body.light .about-route .developer-footer-bottom {
+  border-top-color: rgba(82, 91, 145, 0.14);
+}
+
+body.light .duas-azkar-page #azkar .dua-panel,
+body.light .duas-azkar-page #azkar .daily-dua-card {
+  border-color: rgba(82, 91, 145, 0.16);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(125, 125, 212, 0.13), transparent 48%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(237, 240, 251, 0.9));
+  box-shadow: 0 16px 34px rgba(49, 55, 96, 0.09), inset 0 1px rgba(255, 255, 255, 0.86);
+}
+
+body.light .duas-azkar-page #azkar .daily-dua-card .arabic-text {
+  border-color: rgba(82, 91, 145, 0.14);
+  background: rgba(255, 255, 255, 0.55);
+  color: #30324e;
+}
+
+body.light .duas-azkar-page #azkar .daily-dua-card .dua-transliteration {
+  color: #276f69;
+}
+
+body.light .duas-azkar-page #azkar .daily-dua-card .dua-translation {
+  color: #525a77;
+}
+
+body.light .duas-azkar-page #azkar .daily-dua-card .dua-reference {
+  border-color: rgba(141, 111, 43, 0.2);
+  background: rgba(217, 183, 111, 0.11);
+  color: #765d2b;
+}
+
+body.light .duas-azkar-page #azkar .daily-dua-card .dua-actions {
+  border-top-color: rgba(82, 91, 145, 0.13);
+}
+
+body.light .duas-azkar-page #azkar .daily-dua-card .dua-actions .bookmark-button {
+  border-color: rgba(14, 145, 126, 0.22);
+  background: rgba(14, 145, 126, 0.06);
+  color: #176f65;
+}
+
+body.light .qibla-page #qibla .qn-panel {
+  border-color: rgba(82, 91, 145, 0.16);
+  background:
+    radial-gradient(ellipse at 84% 8%, rgba(125, 125, 212, 0.13), transparent 42%),
+    linear-gradient(145deg, rgba(248, 249, 255, 0.96), rgba(232, 237, 250, 0.94));
+}
+
+body.light .qibla-page #qibla .qn-compass-panel {
+  border-color: rgba(82, 91, 145, 0.14);
+  background: radial-gradient(circle at center, rgba(125, 125, 212, 0.14), rgba(255, 255, 255, 0.58) 70%);
+}
+
+body.light .qibla-page #qibla .qn-dial {
+  background: radial-gradient(circle, #e6e9f8 0 43%, #d7dcef 44% 67%, #cbd3e8 68% 100%);
+}
+
+body.light .qibla-page #qibla .qn-direction,
+body.light .qibla-page #qibla .qn-location-text small,
+body.light .qibla-page #qibla .qn-instruction p,
+body.light .qibla-page #qibla .qn-reading p,
+body.light .qibla-page #qibla .qn-stat span,
+body.light .qibla-page #qibla .qn-note p,
+body.light .qibla-page #qibla .qn-disclaimer {
+  color: #505976;
+  text-shadow: none;
+}
+
+body.light .qibla-page #qibla .qn-location-text strong,
+body.light .qibla-page #qibla .qn-stat strong {
+  color: #20233a;
+}
+
+body.light .qibla-page #qibla .qn-stat,
+body.light .qibla-page #qibla .qn-manual,
+body.light .qibla-page #qibla .qn-field input {
+  border-color: rgba(82, 91, 145, 0.15);
+  background: rgba(255, 255, 255, 0.72);
+  color: #20233a;
+}
+
+body.light .tasbeeh-page #tasbeeh .tasbeeh-panel,
+body.light .tasbeeh-page #tasbeeh .tasbeeh-main,
+body.light .tasbeeh-page #tasbeeh .tasbeeh-counter-stage,
+body.light .tasbeeh-page #tasbeeh .tasbeeh-settings,
+body.light .tasbeeh-page #tasbeeh .tasbeeh-setting-block {
+  border-color: rgba(82, 91, 145, 0.15);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(125, 125, 212, 0.12), transparent 46%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(235, 239, 251, 0.84));
+}
+
+body.light .tasbeeh-page #tasbeeh .tasbeeh-ring {
+  background:
+    radial-gradient(circle at 34% 23%, #ffffff, #e5e9f7 72%) padding-box,
+    conic-gradient(
+        from -90deg,
+        #b38c38 var(--tasbeeh-progress),
+        rgba(82, 91, 145, 0.18) var(--tasbeeh-progress)
+      )
+      border-box;
+}
+
+body.light .tasbeeh-page #tasbeeh .tasbeeh-count {
+  color: #20233a;
+}
+
+body.light .tasbeeh-page #tasbeeh .tasbeeh-ring small,
+body.light .tasbeeh-page #tasbeeh .tasbeeh-goal-text,
+body.light .tasbeeh-page #tasbeeh .tasbeeh-tip p {
+  color: #68708d;
+}
+
+body.light .tasbeeh-page #tasbeeh .tasbeeh-current,
+body.light .tasbeeh-page #tasbeeh .tasbeeh-tip strong {
+  color: #806629;
+}
+
+body.light .tasbeeh-page #tasbeeh .tasbeeh-select,
+body.light .tasbeeh-page #tasbeeh #customZikrName,
+body.light .tasbeeh-page #tasbeeh #tasbeehCustomTarget {
+  border-color: rgba(82, 91, 145, 0.17);
+  background-color: rgba(255, 255, 255, 0.82);
+  color: #20233a;
+}
+
+body.light .tasbeeh-page #tasbeeh .tasbeeh-actions .outline-button {
+  border-color: rgba(82, 91, 145, 0.17);
+  background: rgba(255, 255, 255, 0.7);
+  color: #333852;
+}
+
+@media (max-width: 680px) {
+  .qibla-page #qibla .qn-panel,
+  .tasbeeh-page #tasbeeh .tasbeeh-panel {
+    border-radius: 23px;
+  }
+}
+
+.developer-profile-footer .developer-profile-layout {
+  border-color: rgba(167, 174, 231, 0.2);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.19), transparent 43%),
+    radial-gradient(ellipse at 0 100%, rgba(99, 230, 197, 0.1), transparent 45%),
+    linear-gradient(145deg, rgba(12, 16, 39, 0.96), rgba(11, 29, 45, 0.96));
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.25), inset 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.developer-profile-footer .developer-profile-card,
+.developer-profile-footer .developer-connect-card {
+  border-color: rgba(167, 174, 231, 0.15);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(99, 230, 197, 0.07), transparent 54%),
+    rgba(255, 255, 255, 0.035);
+}
+
+.developer-profile-footer .creator-avatar {
+  border-color: rgba(99, 230, 197, 0.8);
+  box-shadow: 0 0 0 5px rgba(99, 230, 197, 0.09), 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.developer-profile-footer .creator-kicker {
+  color: #a8eddf;
+}
+
+.developer-profile-footer .creator-copy h3,
+.developer-profile-footer .footer-connect h3 {
+  color: #f2f3ff;
+}
+
+.developer-profile-footer .creator-copy p,
+.developer-profile-footer .footer-description {
+  color: #b7c1d9;
+}
+
+.developer-profile-footer .developer-contact-option {
+  border-color: rgba(167, 174, 231, 0.18);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.025)),
+    rgba(10, 15, 34, 0.42);
+  color: #e6e9f8;
+}
+
+.developer-profile-footer .developer-contact-option:hover {
+  border-color: rgba(99, 230, 197, 0.46);
+  background: linear-gradient(145deg, rgba(99, 230, 197, 0.12), rgba(111, 115, 204, 0.1));
+}
+
+.developer-profile-footer .developer-contact-option .footer-contact-icon {
+  border-color: rgba(99, 230, 197, 0.22);
+  background: rgba(99, 230, 197, 0.1);
+  color: #a8eddf;
+}
+
+.developer-profile-footer .developer-contact-option .footer-contact-copy strong {
+  color: #f2f3ff;
+}
+
+.developer-profile-footer .developer-contact-option .footer-contact-copy small,
+.developer-profile-footer .developer-footer-bottom {
+  color: #b7c1d9;
+}
+
+.developer-profile-footer .developer-contact-option .footer-link-arrow,
+.developer-profile-footer .developer-footer-bottom a {
+  color: #a8eddf;
+}
+
+.developer-profile-footer .developer-footer-bottom {
+  border-top-color: rgba(167, 174, 231, 0.15);
+}
+
+.developer-profile-footer .developer-footer-bottom b {
+  color: #e2c47d;
+}
+
+.duas-azkar-page #azkar .azkar-panel {
+  border-color: rgba(167, 174, 231, 0.19);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.18), transparent 45%),
+    radial-gradient(ellipse at 0 100%, rgba(99, 230, 197, 0.08), transparent 44%),
+    linear-gradient(145deg, rgba(16, 20, 48, 0.9), rgba(8, 28, 44, 0.93));
+}
+
+.duas-azkar-page #azkar .azkar-panel-heading h3 {
+  color: #f2f3ff;
+}
+
+.duas-azkar-page #azkar .azkar-panel-heading p,
+.duas-azkar-page #azkar .azkar-panel > .panel-footnote {
+  color: #b7c1d9;
+}
+
+.duas-azkar-page #azkar .azkar-panel-heading .heading-icon,
+.duas-azkar-page #azkar .azkar-heading-ornament {
+  border-color: rgba(167, 174, 231, 0.2);
+  background: linear-gradient(145deg, rgba(111, 115, 204, 0.16), rgba(99, 230, 197, 0.06));
+}
+
+.duas-azkar-page #azkar .azkar-tabs {
+  border-color: rgba(167, 174, 231, 0.17);
+  background: rgba(10, 15, 34, 0.6);
+}
+
+.duas-azkar-page #azkar .azkar-tabs .tab-button {
+  color: #c2c8df;
+}
+
+.duas-azkar-page #azkar .azkar-tabs .tab-button:hover:not(.active) {
+  border-color: rgba(167, 174, 231, 0.2);
+  background: rgba(255, 255, 255, 0.055);
+  color: #f0f3ff;
+}
+
+.duas-azkar-page #azkar .azkar-tabs .tab-button.active {
+  border-color: rgba(99, 230, 197, 0.34);
+  background: linear-gradient(145deg, rgba(99, 230, 197, 0.2), rgba(111, 115, 204, 0.18));
+  color: #e9f8f2;
+}
+
+.duas-azkar-page #azkar .azkar-tabs .tab-button.active .azkar-tab-icon {
+  color: #a8eddf;
+}
+
+.duas-azkar-page #azkar .azkar-entry {
+  border-color: rgba(167, 174, 231, 0.18);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.14), transparent 52%),
+    linear-gradient(145deg, rgba(21, 25, 55, 0.78), rgba(10, 27, 44, 0.82));
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16), inset 0 1px rgba(255, 255, 255, 0.07);
+}
+
+.duas-azkar-page #azkar .azkar-entry:hover {
+  border-color: rgba(99, 230, 197, 0.35);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.18), transparent 52%),
+    linear-gradient(145deg, rgba(27, 31, 65, 0.86), rgba(10, 30, 48, 0.88));
+}
+
+.duas-azkar-page #azkar .azkar-entry input {
+  border-color: rgba(167, 174, 231, 0.42);
+  background: rgba(10, 15, 34, 0.7);
+}
+
+.duas-azkar-page #azkar .azkar-entry input:checked {
+  border-color: #63e6c5;
+  background: #63e6c5;
+  box-shadow: 0 0 0 3px rgba(99, 230, 197, 0.12);
+}
+
+.duas-azkar-page #azkar .azkar-entry-copy > strong {
+  color: #f0f3ff;
+}
+
+.duas-azkar-page #azkar .azkar-title-ur,
+.duas-azkar-page #azkar .azkar-purpose-ur,
+.duas-azkar-page #azkar .azkar-meaning-ur {
+  color: #c2c8df;
+}
+
+.duas-azkar-page #azkar .azkar-arabic {
+  border-color: rgba(167, 174, 231, 0.18);
+  background: linear-gradient(145deg, rgba(10, 15, 34, 0.58), rgba(111, 115, 204, 0.08));
+  color: #f0d99c;
+}
+
+.duas-azkar-page #azkar .azkar-purpose,
+.duas-azkar-page #azkar .azkar-purpose-ur {
+  border-color: rgba(99, 230, 197, 0.5);
+  color: #a8eddf;
+}
+
+.duas-azkar-page #azkar .azkar-meaning {
+  color: #d6dbef;
+}
+
+.duas-azkar-page #azkar .azkar-entry-copy small {
+  border-color: rgba(226, 196, 125, 0.2);
+  background: rgba(226, 196, 125, 0.07);
+  color: #e2c47d;
+}
+
+.duas-azkar-page #azkar .azkar-save {
+  border-color: rgba(226, 196, 125, 0.2);
+  background: rgba(226, 196, 125, 0.07);
+  color: #e2c47d;
+}
+
+.duas-azkar-page #azkar .azkar-progress-card {
+  border-color: rgba(167, 174, 231, 0.17);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.045), rgba(111, 115, 204, 0.12));
+}
+
+.duas-azkar-page #azkar .azkar-progress-heading,
+.duas-azkar-page #azkar .azkar-progress-card .progress-meta {
+  color: #c2c8df;
+}
+
+.duas-azkar-page #azkar .azkar-progress-card .progress-meta b {
+  color: #a8eddf;
+}
+
+.duas-azkar-page #azkar .azkar-progress-card .progress-line {
+  background: rgba(167, 174, 231, 0.16);
+}
+
+.duas-azkar-page #azkar .azkar-progress-card .progress-line span {
+  background: linear-gradient(90deg, #63e6c5, #8b8ce2, #e2c47d);
+  box-shadow: 0 0 14px rgba(99, 230, 197, 0.24);
+}
+
+.prayer-alarms-page #prayer .section-heading h2 {
+  color: #f5f6e9;
+}
+
+.prayer-alarms-page #prayer .section-subtitle {
+  color: #d3d9ec;
+}
+
+.prayer-alarms-page #prayer > .panel {
+  border-color: rgba(167, 174, 231, 0.19);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.16), transparent 46%),
+    linear-gradient(145deg, rgba(16, 20, 48, 0.88), rgba(8, 28, 44, 0.9));
+}
+
+.prayer-alarms-page #prayer > .panel > .panel-footnote {
+  color: #b7c1d9;
+}
+
+.prayer-alarms-page #prayer .prayer-alarm-panel {
+  border-color: rgba(167, 174, 231, 0.2);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.16), transparent 48%),
+    radial-gradient(ellipse at 0 100%, rgba(99, 230, 197, 0.065), transparent 44%),
+    linear-gradient(145deg, rgba(14, 18, 45, 0.84), rgba(8, 27, 43, 0.87));
+}
+
+.prayer-alarms-page #prayer .prayer-alarm-heading h3 {
+  color: #f2f3ff;
+}
+
+.prayer-alarms-page #prayer .prayer-alarm-heading p,
+.prayer-alarms-page #prayer .prayer-alarm-time-note,
+.prayer-alarms-page #prayer .prayer-alarm-form label,
+.prayer-alarms-page #prayer .prayer-alarm-control {
+  color: #b7c1d9;
+}
+
+.prayer-alarms-page #prayer .prayer-sound-toggle,
+.prayer-alarms-page #prayer .prayer-alarm-enabled {
+  color: #e6e9f8;
+}
+
+.prayer-alarms-page #prayer .prayer-sound-toggle input,
+.prayer-alarms-page #prayer .prayer-alarm-enabled input,
+.prayer-alarms-page #prayer .prayer-repeat-until-dismissed input {
+  accent-color: #63e6c5;
+}
+
+.prayer-alarms-page #prayer .prayer-sound-settings select,
+.prayer-alarms-page #prayer .prayer-alarm-form select,
+.prayer-alarms-page #prayer .prayer-alarm-form input[type="time"],
+.prayer-alarms-page #prayer .prayer-alarm-control select,
+.prayer-alarms-page #prayer .prayer-alarm-control input[type="time"] {
+  border-color: rgba(167, 174, 231, 0.2);
+  background: rgba(10, 15, 34, 0.72);
+  color: #eef0fb;
+}
+
+.prayer-alarms-page #prayer .prayer-alarm-panel input[type="range"] {
+  accent-color: #63e6c5;
+}
+
+.prayer-alarms-page #prayer .prayer-individual-card,
+.prayer-alarms-page #prayer .prayer-custom-alarm-row,
+.prayer-alarms-page #prayer .prayer-alarm-form,
+.prayer-alarms-page #prayer .prayer-audio-library-item {
+  border-color: rgba(167, 174, 231, 0.18);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.12), transparent 55%),
+    rgba(10, 15, 34, 0.48);
+}
+
+.prayer-alarms-page #prayer .prayer-individual-card.is-linked-prayer {
+  border-color: rgba(99, 230, 197, 0.48);
+  box-shadow: 0 0 0 2px rgba(99, 230, 197, 0.1);
+}
+
+.prayer-alarms-page #prayer .prayer-individual-heading > strong,
+.prayer-alarms-page #prayer .prayer-alarm-volume-control output,
+.prayer-alarms-page #prayer .prayer-alarm-details strong {
+  color: #f0f3ff;
+}
+
+.prayer-alarms-page #prayer .prayer-alarm-volume-control output,
+.prayer-alarms-page #prayer .prayer-sound-status {
+  color: #b7c1d9;
+}
+
+.prayer-alarms-page #prayer .prayer-alarm-preview,
+.prayer-alarms-page #prayer .prayer-audio-import-button {
+  border-color: rgba(99, 230, 197, 0.24);
+  background: rgba(99, 230, 197, 0.07);
+  color: #c6f0e5;
+}
+
+.prayer-alarms-page #prayer .prayer-alarm-form .primary-button {
+  border-color: rgba(166, 243, 220, 0.42);
+  background: linear-gradient(135deg, #38bfa9, #227c92);
+  color: #f5fff7;
+}
+
+.prayer-alarms-page #prayer .prayer-alarm-empty,
+.prayer-alarms-page #prayer .prayer-alarm-row {
+  border-color: rgba(167, 174, 231, 0.17);
+  background: rgba(10, 15, 34, 0.45);
+}
+
+.prayer-alarms-page #prayer .prayer-alarm-details span,
+.prayer-alarms-page #prayer .prayer-custom-alarm-settings summary {
+  color: #b7c1d9;
+}
+
+.prayer-alarms-page #prayer .prayer-ringing-overlay {
+  background: rgba(6, 8, 24, 0.74);
+}
+
+.prayer-alarms-page #prayer .prayer-ringing-card {
+  border-color: rgba(167, 174, 231, 0.24);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.22), transparent 50%),
+    linear-gradient(145deg, rgba(17, 21, 48, 0.98), rgba(8, 27, 43, 0.98));
+}
+
+.prayer-alarms-page #prayer .prayer-ringing-card h3 {
+  color: #f2f3ff;
+}
+
+.prayer-alarms-page #prayer .prayer-ringing-card p {
+  color: #c2c8df;
+}
+
+.names-page #names .section-heading h2 {
+  color: #f5f6e9;
+}
+
+.names-page #names .section-subtitle {
+  color: #d3d9ec;
+}
+
+.names-page #names > .panel {
+  border-color: rgba(167, 174, 231, 0.19);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.16), transparent 46%),
+    linear-gradient(145deg, rgba(16, 20, 48, 0.88), rgba(8, 28, 44, 0.9));
+}
+
+.names-page #names .search-row input {
+  border-color: rgba(167, 174, 231, 0.2);
+  background: rgba(10, 15, 34, 0.65);
+  color: #eef0fb;
+}
+
+.names-page #names .name-card {
+  min-height: 150px;
+  padding: 14px 10px;
+  border-color: rgba(167, 174, 231, 0.19);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(111, 115, 204, 0.16), transparent 54%),
+    linear-gradient(145deg, rgba(21, 25, 55, 0.86), rgba(10, 27, 44, 0.9));
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18), inset 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.names-page #names .name-card:hover {
+  border-color: rgba(99, 230, 197, 0.4);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.22), inset 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.names-page #names .name-arabic {
+  color: #f0d99c;
+}
+
+.names-page #names .name-translit {
+  color: #eef0fb;
+}
+
+.names-page #names .name-meaning {
+  color: #b7c1d9;
+}
+
+.names-page #names .name-card .bookmark-button {
+  min-height: 32px;
+  border-color: rgba(99, 230, 197, 0.22);
+  border-radius: 999px;
+  background: rgba(99, 230, 197, 0.07);
+  color: #c6f0e5;
+}
+
+body.light .developer-profile-footer .developer-profile-layout {
+  border-color: rgba(82, 91, 145, 0.17);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(125, 125, 212, 0.13), transparent 43%),
+    linear-gradient(145deg, rgba(248, 249, 255, 0.96), rgba(232, 237, 250, 0.95));
+}
+
+body.light .developer-profile-footer .developer-profile-card,
+body.light .developer-profile-footer .developer-connect-card {
+  border-color: rgba(82, 91, 145, 0.13);
+  background: rgba(255, 255, 255, 0.58);
+}
+
+body.light .developer-profile-footer .creator-copy h3,
+body.light .developer-profile-footer .footer-connect h3,
+body.light .developer-profile-footer .developer-contact-option .footer-contact-copy strong {
+  color: #20233a;
+}
+
+body.light .developer-profile-footer .creator-copy p,
+body.light .developer-profile-footer .footer-description,
+body.light .developer-profile-footer .developer-contact-option .footer-contact-copy small,
+body.light .developer-profile-footer .developer-footer-bottom {
+  color: #68708d;
+}
+
+body.light .developer-profile-footer .developer-contact-option {
+  border-color: rgba(82, 91, 145, 0.15);
+  background: rgba(255, 255, 255, 0.78);
+  color: #333852;
+}
+
+body.light .developer-profile-footer .developer-footer-bottom {
+  border-top-color: rgba(82, 91, 145, 0.14);
+}
+
+body.light .duas-azkar-page #azkar .azkar-panel,
+body.light .names-page #names > .panel,
+body.light .prayer-alarms-page #prayer > .panel {
+  border-color: rgba(82, 91, 145, 0.16);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(125, 125, 212, 0.13), transparent 46%),
+    linear-gradient(145deg, rgba(248, 249, 255, 0.94), rgba(233, 238, 250, 0.92));
+}
+
+body.light .duas-azkar-page #azkar .azkar-panel-heading h3,
+body.light .names-page #names .section-heading h2,
+body.light .prayer-alarms-page #prayer .section-heading h2 {
+  color: #20233a;
+}
+
+body.light .duas-azkar-page #azkar .azkar-panel-heading p,
+body.light .duas-azkar-page #azkar .azkar-panel > .panel-footnote,
+body.light .names-page #names .section-subtitle,
+body.light .prayer-alarms-page #prayer .section-subtitle {
+  color: #68708d;
+}
+
+body.light .duas-azkar-page #azkar .azkar-tabs {
+  border-color: rgba(82, 91, 145, 0.15);
+  background: rgba(255, 255, 255, 0.62);
+}
+
+body.light .duas-azkar-page #azkar .azkar-tabs .tab-button {
+  color: #505976;
+}
+
+body.light .duas-azkar-page #azkar .azkar-tabs .tab-button.active {
+  border-color: rgba(14, 145, 126, 0.2);
+  background: linear-gradient(145deg, rgba(14, 145, 126, 0.12), rgba(125, 125, 212, 0.09));
+  color: #176f65;
+}
+
+body.light .duas-azkar-page #azkar .azkar-entry {
+  border-color: rgba(82, 91, 145, 0.15);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(125, 125, 212, 0.1), transparent 52%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(237, 240, 251, 0.84));
+}
+
+body.light .duas-azkar-page #azkar .azkar-entry-copy > strong {
+  color: #20233a;
+}
+
+body.light .duas-azkar-page #azkar .azkar-title-ur,
+body.light .duas-azkar-page #azkar .azkar-purpose-ur,
+body.light .duas-azkar-page #azkar .azkar-meaning-ur,
+body.light .duas-azkar-page #azkar .azkar-meaning {
+  color: #505976;
+}
+
+body.light .duas-azkar-page #azkar .azkar-arabic {
+  border-color: rgba(82, 91, 145, 0.14);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.8), rgba(237, 240, 251, 0.76));
+  color: #30324e;
+}
+
+body.light .duas-azkar-page #azkar .azkar-purpose,
+body.light .duas-azkar-page #azkar .azkar-purpose-ur {
+  color: #276f69;
+}
+
+body.light .duas-azkar-page #azkar .azkar-progress-card {
+  border-color: rgba(82, 91, 145, 0.14);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(233, 238, 250, 0.72));
+}
+
+body.light .duas-azkar-page #azkar .azkar-progress-heading,
+body.light .duas-azkar-page #azkar .azkar-progress-card .progress-meta {
+  color: #505976;
+}
+
+body.light .duas-azkar-page #azkar .azkar-progress-card .progress-meta b {
+  color: #176f65;
+}
+
+body.light .names-page #names .name-card {
+  border-color: rgba(82, 91, 145, 0.15);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(125, 125, 212, 0.12), transparent 54%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(237, 240, 251, 0.9));
+  box-shadow: 0 12px 27px rgba(49, 55, 96, 0.08), inset 0 1px rgba(255, 255, 255, 0.85);
+}
+
+body.light .names-page #names .name-arabic {
+  color: #806629;
+}
+
+body.light .names-page #names .name-translit {
+  color: #20233a;
+}
+
+body.light .names-page #names .name-meaning {
+  color: #68708d;
+}
+
+body.light .names-page #names .search-row input,
+body.light .prayer-alarms-page #prayer .prayer-sound-settings select,
+body.light .prayer-alarms-page #prayer .prayer-alarm-form select,
+body.light .prayer-alarms-page #prayer .prayer-alarm-form input[type="time"],
+body.light .prayer-alarms-page #prayer .prayer-alarm-control select,
+body.light .prayer-alarms-page #prayer .prayer-alarm-control input[type="time"] {
+  border-color: rgba(82, 91, 145, 0.17);
+  background: rgba(255, 255, 255, 0.82);
+  color: #20233a;
+}
+
+body.light .prayer-alarms-page #prayer .prayer-alarm-panel,
+body.light .prayer-alarms-page #prayer .prayer-individual-card,
+body.light .prayer-alarms-page #prayer .prayer-custom-alarm-row,
+body.light .prayer-alarms-page #prayer .prayer-alarm-form,
+body.light .prayer-alarms-page #prayer .prayer-audio-library-item,
+body.light .prayer-alarms-page #prayer .prayer-alarm-row {
+  border-color: rgba(82, 91, 145, 0.15);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+body.light .prayer-alarms-page #prayer .prayer-alarm-heading h3,
+body.light .prayer-alarms-page #prayer .prayer-individual-heading > strong,
+body.light .prayer-alarms-page #prayer .prayer-alarm-volume-control output,
+body.light .prayer-alarms-page #prayer .prayer-alarm-details strong {
+  color: #20233a;
+}
+
+body.light .prayer-alarms-page #prayer .prayer-alarm-heading p,
+body.light .prayer-alarms-page #prayer .prayer-alarm-time-note,
+body.light .prayer-alarms-page #prayer .prayer-alarm-form label,
+body.light .prayer-alarms-page #prayer .prayer-alarm-control,
+body.light .prayer-alarms-page #prayer .prayer-alarm-details span,
+body.light .prayer-alarms-page #prayer .prayer-custom-alarm-settings summary,
+body.light .prayer-alarms-page #prayer > .panel > .panel-footnote {
+  color: #68708d;
+}
+
+body.light .prayer-alarms-page #prayer .prayer-ringing-card {
+  border-color: rgba(82, 91, 145, 0.17);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(125, 125, 212, 0.14), transparent 50%),
+    linear-gradient(145deg, rgba(248, 249, 255, 0.98), rgba(232, 237, 250, 0.98));
+}
+
+body.light .prayer-alarms-page #prayer .prayer-ringing-card h3 {
+  color: #20233a;
+}
+
+body.light .prayer-alarms-page #prayer .prayer-ringing-card p {
+  color: #505976;
+}
+
+@media (max-width: 600px) {
+  .names-page #names .name-card {
+    min-height: 132px;
+  }
+}
+
+.developer-profile-footer.footer-expanded {
+  margin-top: 22px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.developer-profile-footer .developer-profile-layout {
+  position: relative;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 12px;
+  padding: 13px;
+  overflow: hidden;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 27px;
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  backdrop-filter: blur(24px) saturate(145%);
+}
+
+.developer-profile-footer .developer-profile-card,
+.developer-profile-footer .developer-connect-card {
+  min-width: 0;
+  padding: clamp(17px, 2.5vw, 24px);
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 21px;
+}
+
+.developer-profile-footer .developer-profile-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.developer-profile-footer .creator-identity {
+  align-items: center;
+  gap: 16px;
+}
+
+.developer-profile-footer .creator-avatar {
+  flex-basis: 82px;
+  width: 82px;
+  height: 82px;
+}
+
+.developer-profile-footer .creator-copy h3 {
+  font-size: clamp(21px, 3vw, 26px);
+}
+
+.developer-profile-footer .footer-description {
+  max-width: 390px;
+  margin-top: 18px;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.developer-profile-footer .footer-connect h3 {
+  margin: 7px 0 16px;
+  font-size: 22px;
+}
+
+.developer-profile-footer .developer-contact-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.developer-profile-footer .developer-contact-list .footer-contact-email {
+  grid-column: 1 / -1;
+}
+
+.developer-profile-footer .developer-contact-option {
+  min-height: 66px;
+  gap: 9px;
+  padding: 10px;
+  border-radius: 17px;
+}
+
+.developer-profile-footer .developer-contact-option .footer-contact-icon {
+  flex-basis: 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+}
+
+.developer-profile-footer .developer-contact-option .footer-contact-copy {
+  overflow: hidden;
+}
+
+.developer-profile-footer .developer-contact-option .footer-link-arrow {
+  flex: 0 0 auto;
+}
+
+.developer-profile-footer .developer-footer-bottom {
+  margin-top: 5px;
+  padding: 15px 7px 2px;
+  line-height: 1.65;
+}
+
+@media (max-width: 680px) {
+  .developer-profile-footer .developer-profile-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+    border-radius: 23px;
+  }
+
+  .developer-profile-footer .developer-profile-card,
+  .developer-profile-footer .developer-connect-card {
+    padding: 17px;
+    border-radius: 18px;
+  }
+
+  .developer-profile-footer .developer-contact-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .developer-profile-footer .developer-contact-option {
+    min-height: 58px;
+    padding: 9px 11px;
+  }
+}
+
+@media (max-width: 390px) {
+  .developer-profile-footer .creator-avatar {
+    flex-basis: 66px;
+    width: 66px;
+    height: 66px;
+  }
+
+  .developer-profile-footer .creator-copy h3,
+  .developer-profile-footer .footer-connect h3 {
+    font-size: 20px;
+  }
+}

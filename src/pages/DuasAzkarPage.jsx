@@ -1,5 +1,9 @@
 import { AzkarSection } from '../components/Content.jsx';
 
 export default function DuasAzkarPage() {
-  return <AzkarSection />;
+  return (
+    <div className="duas-azkar-page">
+      <AzkarSection />
+    </div>
+  );
 }

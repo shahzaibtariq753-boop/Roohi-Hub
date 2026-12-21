@@ -1,0 +1,36 @@
+Roohi Hub Prayer Alarm Audio
+
+The bundled files below are sourced from Internet Archive items that are
+marked Public Domain or CC0. Their original license terms are linked below.
+
+soft-adhan.mp3
+Source: https://archive.org/details/adhan.notifications
+File: Ahmed_al_Imadi_Adhan.mp3
+License: CC Public Domain Mark 1.0
+https://creativecommons.org/publicdomain/mark/1.0/
+
+full-adhan.mp3
+Source: https://archive.org/details/adhan-from-egypt-abdulnasser-harak
+File: Adhan from Egypt Abdulnasser Harak.mp3
+License: CC Public Domain Mark 1.0
+https://creativecommons.org/publicdomain/mark/1.0/
+
+islamic-chimes.mp3
+Source: https://archive.org/details/windchimes-sound-effects
+File: wind-chimes-no-background-noise-57238.mp3
+Creator: peacefl0wer
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+nature-sounds.mp3
+Source: https://archive.org/details/yellowstone-day-70s
+Creator: National Park Service Yellowstone Sound Library; edit by Lexi
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+water-sounds.mp3
+Source: https://archive.org/details/aporee_56612_64760
+File: 15151900runningwatersmallwaterfallsedit.mp3
+Creator: Peter Cusack
+License: CC Public Domain Mark 1.0
+https://creativecommons.org/publicdomain/mark/1.0/

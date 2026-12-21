@@ -1,0 +1,192 @@
+.install-app-button {
+  min-width: 74px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  background: rgba(10, 56, 44, 0.78);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.install-app-button:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.install-app-icon {
+  color: var(--gold);
+  font-size: 19px;
+  line-height: 1;
+}
+
+.pwa-status-stack {
+  position: fixed;
+  z-index: 70;
+  top: max(84px, calc(68px + env(safe-area-inset-top)));
+  left: 50%;
+  display: grid;
+  width: min(620px, calc(100vw - 28px));
+  gap: 8px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.pwa-status-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: rgba(5, 43, 33, 0.96);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: auto;
+}
+
+.pwa-update-message {
+  justify-content: space-between;
+}
+
+.pwa-status-button,
+.pwa-status-dismiss {
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pwa-status-dismiss {
+  color: var(--muted);
+}
+
+.install-help-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  background: rgba(1, 15, 12, 0.72);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.install-help-dialog {
+  position: relative;
+  width: min(430px, 100%);
+  padding: 34px 26px 26px;
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.install-help-mark {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 15px;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 17px;
+  color: var(--gold);
+  font-size: 25px;
+}
+
+.install-help-dialog h2 {
+  margin: 0 28px 12px;
+  font-size: 21px;
+}
+
+.install-help-dialog p {
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.install-help-dialog strong {
+  color: var(--text);
+}
+
+.install-help-dialog .primary-button {
+  margin-top: 8px;
+}
+
+.install-help-note {
+  font-size: 12px;
+}
+
+.install-help-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 25px;
+}
+
+body.light .install-app-button,
+body.light .pwa-status-message,
+body.light .install-help-dialog {
+  background: rgba(248, 252, 248, 0.97);
+  color: #173a2b;
+}
+
+body.light .install-help-dialog strong {
+  color: #173a2b;
+}
+
+@media (max-width: 520px) {
+  .install-app-button {
+    min-width: 38px;
+    width: 38px;
+    padding: 0;
+  }
+
+  .install-app-label {
+    display: none;
+  }
+
+  .pwa-status-stack {
+    top: max(76px, calc(68px + env(safe-area-inset-top)));
+    width: calc(100vw - 24px);
+  }
+
+  .pwa-status-message {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .pwa-update-message {
+    gap: 8px;
+  }
+
+  .install-help-dialog {
+    padding: 32px 20px 22px;
+  }
+}

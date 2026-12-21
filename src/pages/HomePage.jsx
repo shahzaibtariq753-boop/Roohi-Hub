@@ -3,10 +3,22 @@ import { WelcomeSection } from '../components/Content.jsx';
 
 const tools = [
   {
+    to: '/calendar',
+    icon: '▦',
+    title: 'Roohi Calendar',
+    description: 'Plan around Hijri dates, Islamic occasions, Ramadan, fasting and reminders.',
+  },
+  {
     to: '/prayer',
     icon: '◷',
     title: 'Prayer times',
     description: 'Daily timings for your chosen city or current location.',
+  },
+  {
+    to: '/prayer-alarms',
+    icon: '◉',
+    title: 'Prayer alarms',
+    description: 'Customize prayer alerts, sounds, and personal alarm times.',
   },
   {
     to: '/qibla',

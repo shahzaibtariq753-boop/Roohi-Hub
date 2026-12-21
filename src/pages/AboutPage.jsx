@@ -2,7 +2,7 @@ import { AboutSection } from '../components/Content.jsx';
 
 export default function AboutPage() {
   return (
-    <>
+    <div className="about-page">
       <section className="section-block about-intro">
         <div className="section-heading">
           <div>
@@ -23,6 +23,6 @@ export default function AboutPage() {
         </article>
       </section>
       <AboutSection />
-    </>
+    </div>
   );
 }
