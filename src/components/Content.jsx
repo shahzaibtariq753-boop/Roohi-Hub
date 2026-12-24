@@ -133,11 +133,11 @@ export function SiteHeader() {
 }
 
 const secondaryDestinations = [
-  { to: "/calendar", label: "Roohi Calendar", icon: "calendar" },
-  { to: "/tasbeeh", label: "Tasbeeh", icon: "beads" },
-  { to: "/prayer-alarms", label: "Prayer Alarms", icon: "alarm" },
-  { to: "/qibla", label: "Qibla", icon: "compass" },
-  { to: "/names", label: "99 Names", icon: "star" },
+  { to: "/calendar", label: "Roohi Calendar", icon: "calendar", feature: "calendar" },
+  { to: "/tasbeeh", label: "Tasbeeh", icon: "beads", feature: "tasbeeh" },
+  { to: "/prayer-alarms", label: "Prayer Alarms", icon: "alarm", feature: "prayer-alarms" },
+  { to: "/qibla", label: "Qibla", icon: "compass", feature: "qibla" },
+  { to: "/names", label: "99 Names", icon: "star", feature: "names" },
   { to: "/saved", label: "Saved", icon: "bookmark" },
   { to: "/about", label: "About Roohi Hub", icon: "info" },
 ];
@@ -237,17 +237,23 @@ function NavigationIcon({ name }) {
   );
 }
 
-export function BottomNavigation() {
+export function BottomNavigation({ settings }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const { pathname } = useLocation();
   const moreButtonRef = useRef(null);
   const moreMenuRef = useRef(null);
   const primaryDestinations = [
-    { to: "/", label: "Home", icon: "home", end: true },
-    { to: "/prayer", label: "Prayer", icon: "prayer", end: true },
-    { to: "/quran", label: "Quran", icon: "quran", end: true },
-    { to: "/duas-azkar", label: "Azkar", icon: "azkar", end: true },
+    { to: "/", label: "Home", icon: "home", end: true, feature: null },
+    { to: "/prayer", label: "Prayer", icon: "prayer", end: true, feature: "prayer" },
+    { to: "/quran", label: "Quran", icon: "quran", end: true, feature: "quran" },
+    { to: "/duas-azkar", label: "Azkar", icon: "azkar", end: true, feature: "duas" },
   ];
+  const visiblePrimary = primaryDestinations.filter(
+    ({ feature }) => !feature || settings?.featureVisibility?.[feature] !== false,
+  );
+  const visibleSecondary = secondaryDestinations.filter(
+    ({ feature }) => !feature || settings?.featureVisibility?.[feature] !== false,
+  );
   const primaryIsActive = primaryDestinations.some(
     ({ to }) => pathname.replace(/\/+$/, "") === to,
   );
@@ -315,7 +321,7 @@ export function BottomNavigation() {
               </button>
             </div>
             <nav className="more-menu-links" aria-label="More destinations">
-              {secondaryDestinations.map(({ to, label, icon }) => (
+              {visibleSecondary.map(({ to, label, icon }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -336,7 +342,7 @@ export function BottomNavigation() {
         </div>
       )}
       <nav className="bottom-navigation" aria-label="Main navigation">
-        {primaryDestinations.map(({ to, label, icon, end }) => (
+        {visiblePrimary.map(({ to, label, icon, end }) => (
           <NavLink
             key={to}
             to={to}
