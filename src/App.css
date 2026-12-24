@@ -3024,26 +3024,6 @@ body.light .home-page .hero {
   gap: 12px;
 }
 
-.owner-public-message {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: linear-gradient(145deg, rgba(28, 33, 59, 0.76), rgba(17, 25, 45, 0.72));
-  box-shadow: var(--shadow);
-}
-
-.owner-public-message strong,
-.owner-public-message p {
-  display: block;
-  margin: 0;
-}
-
-.owner-public-message p {
-  margin-top: 5px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
 .tool-card {
   min-height: 100px;
   padding: 16px;

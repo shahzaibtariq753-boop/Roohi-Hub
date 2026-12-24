@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { trackInstall } from '../analytics.js';
 
 function isStandalone() {
   return (
@@ -41,7 +40,6 @@ export default function InstallAppButton() {
       installPrompt.current = null;
       setCanInstall(false);
       setInstalled(true);
-      trackInstall();
     };
 
     updateInstalled();
